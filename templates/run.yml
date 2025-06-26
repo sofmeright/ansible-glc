@@ -33,6 +33,7 @@ spec:
     echo "Before → Executing..."
     echo "Before → Installing dependencies"
     apk add --no-cache openssh-client ansible-core
+    ansible-galaxy collection install ansible.posix
     ansible-galaxy collection install community.docker
     echo "Before → Enter Ansible root directory"
     cd ${PROJECT_DIR}
