@@ -28,7 +28,7 @@ spec:
   script: |
     echo "Script → Executing..."
     echo "Before → Installing dependencies"
-    apk add --no-cache ansible-core
+    apk add --no-cache ansible-core ansible-lint
     echo "Script → Test Ansible Playbooks"
     ansible-lint ${PROJECT_FILE}
   rules:
