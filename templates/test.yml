@@ -35,5 +35,5 @@ spec:
     - if: |
         $CI_PIPELINE_SOURCE == "push" ||
         $CI_PIPELINE_SOURCE == "merge_request_event"
-      changes:
-        - '$[[ inputs.root_dir ]]/**'
+      #changes:
+        #- '$[[ inputs.root_dir ]]/**'
