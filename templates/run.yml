@@ -32,7 +32,7 @@ spec:
   before_script: |
     echo "Before → Executing..."
     echo "Before → Installing dependencies"
-    apk add --no-cache openssh-client ansible-core
+    apk add --no-cache ansible-core openssh-client rsync
     ansible-galaxy collection install ansible.posix
     ansible-galaxy collection install community.docker
     echo "Before → Enter Ansible root directory"
