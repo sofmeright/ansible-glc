@@ -31,7 +31,7 @@ spec:
     SSH_KEY: "$[[ inputs.remote_ssh ]]"
   before_script: |
     # ---------------------------------------------------------------------------
-    echo "Ansible GitOps Component 🅰️ - prepare - Preparing an alpine image to execute Ansible playbooks/tasks..."
+    echo "Ansible GitOps Component 🅰️ - prep | playbook - Preparing an alpine image to execute Ansible playbooks/tasks..."
     # ---------------------------------------------------------------------------
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
     apk add --no-cache ansible-core openssh-client rsync >/dev/null
@@ -52,7 +52,7 @@ spec:
     export ANSIBLE_HOST_KEY_CHECKING=false
   script: |
     # ---------------------------------------------------------------------------
-    echo "Ansible GitOps Component 🅰️ - playbook - Now launching the specified Ansible Playbook..."
+    echo "Ansible GitOps Component 🅰️ - run playbook - Now launching the specified Ansible Playbook..."
     # ---------------------------------------------------------------------------
     ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE}
   rules:
