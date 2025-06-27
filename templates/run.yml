@@ -30,34 +30,34 @@ spec:
     INVENTORY_FILE: "$[[ inputs.inventory_file ]]"
     SSH_KEY: "$[[ inputs.remote_ssh ]]"
   before_script: |
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - prep | playbook - Preparing an alpine image to execute Ansible playbooks/tasks..."
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
     apk add --no-cache ansible-core openssh-client rsync >/dev/null
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Installing additional modules from the ansible-galaxy collection [ansible.posix community.docker]..."
     ansible-galaxy collection install ansible.posix >/dev/null
     ansible-galaxy collection install community.docker >/dev/null
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory"
     cd ${PROJECT_DIR} >/dev/null
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Adding the ssh key"
     echo "${SSH_KEY}" > id_rsa && chmod 600 id_rsa
     eval $(ssh-agent -s) >/dev/null
     ssh-add id_rsa >/dev/null
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Setting additional environment variables..."
     export ANSIBLE_HOST_KEY_CHECKING=false
   script: |
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - run playbook - Now launching the specified Ansible Playbook..."
-    echo # ---------------------------------------------------------------------------
+    echo "---------------------------------------------------------------------------"
     ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE}
-    echo # ---------------------------------------------------------------------------"
+    echo "---------------------------------------------------------------------------""
     echo # Ansible GitOps Component 🅰️ - run playbook - Finished Executing the specified Ansible Playbook... ✅"
-    echo # ---------------------------------------------------------------------------"
+    echo "---------------------------------------------------------------------------""
   rules:
     - if: '$CI_COMMIT_REF_NAME == "main"'
       #changes:
