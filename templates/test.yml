@@ -23,7 +23,7 @@ spec:
     PROJECT_FILE: "$[[ inputs.project_file ]]"
   before_script: |
     # ---------------------------------------------------------------------------
-    echo "Ansible GitOps Component 🅰️ - prepare - Preparing an alpine image to test/lint Ansible playbooks & tasks..."
+    echo "Ansible GitOps Component 🅰️ - prep | test/lint - Preparing an alpine image to test/lint Ansible playbooks & tasks..."
     # ---------------------------------------------------------------------------
     echo "Installing dependencies..."
     apk add --no-cache ansible-core ansible-lint >/dev/null
@@ -32,7 +32,7 @@ spec:
     cd ${ANSIBLE_DIR} >/dev/null
   script: |
     # ---------------------------------------------------------------------------
-    echo "Ansible GitOps Component 🅰️ - test/lint - Begin test/lint[ing] Ansible playbooks & tasks..."
+    echo "Ansible GitOps Component 🅰️ - run | test/lint - Begin test/lint[ing] Ansible playbooks & tasks..."
     # ---------------------------------------------------------------------------
     ansible-lint ${PROJECT_FILE}
   rules:
