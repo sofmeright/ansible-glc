@@ -15,7 +15,7 @@ spec:
       description: 'An SSH private key stored as a CI/CD variable that will be used for SSH key based authentication.'
     root_dir:
       default: ${CI_PROJECT_DIR}/ansible
-      description: 'Root directory containing Ansible config/inventory/playbooks.'
+      description: 'Root directory containing Ansible config, inventory, and playbooks.'
 
 ---
 '$[[ inputs.as ]]':
