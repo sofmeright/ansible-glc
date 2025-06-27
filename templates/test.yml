@@ -22,14 +22,17 @@ spec:
     ANSIBLE_DIR: "$[[ inputs.root_dir ]]"
     PROJECT_FILE: "$[[ inputs.project_file ]]"
   before_script: |
-    echo "Before → Executing..."
-    echo "Before → Enter Ansible root directory"
-    cd ${ANSIBLE_DIR}
+    # ---------------------------------------------------------------------------
+    echo "Ansible GitOps Component 🅰️ - prepare - Preparing an alpine image to test/lint Ansible playbooks & tasks..."
+    # ---------------------------------------------------------------------------
+    echo "Installing dependencies..."
+    apk add --no-cache ansible-core ansible-lint >/dev/null
+    echo "Entering the Ansible root directory"
+    cd ${ANSIBLE_DIR} >/dev/null
   script: |
-    echo "Script → Executing..."
-    echo "Before → Installing dependencies"
-    apk add --no-cache ansible-core ansible-lint
-    echo "Script → Test Ansible Playbooks"
+    # ---------------------------------------------------------------------------
+    echo "Ansible GitOps Component 🅰️ - test/lint - Begin test/lint[ing] Ansible playbooks & tasks..."
+    # ---------------------------------------------------------------------------
     ansible-lint ${PROJECT_FILE}
   rules:
     - if: |
