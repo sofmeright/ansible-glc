@@ -8,9 +8,9 @@ spec:
 
     root_dir:
       default: ${CI_PROJECT_DIR}/ansible
-      description: 'Root directory for the Ansible config and playbooks.'
+      description: 'Root directory containing Ansible config, inventory, and playbooks.'
     project_file:
-      description: 'Ansible Playbook to run.'
+      description: 'The filename of a valid Ansible Playbook that will be executed.'
 
 ---
 '$[[ inputs.as ]]':
