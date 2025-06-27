@@ -6,17 +6,16 @@ spec:
     stage:
       default: ansible
 
-    root_dir:
-      default: ${CI_PROJECT_DIR}/ansible
-      description: 'Root directory for the Ansible config and playbooks.'
-    project_file:
-      description: 'Ansible Playbook to run.'
     inventory_file:
       default: ${CI_PROJECT_DIR}/ansible/inventory
-      description: 'Ansible Inventory File'
-
+      description: 'Ansible Inventory File that will be used to identify hosts that the provided playbook should target.'
+    project_file:
+      description: 'The filename of a valid Ansible Playbook that will be executed.'
     remote_ssh:
-      description: 'Remote ssh'
+      description: 'An SSH private key stored as a CI/CD variable that will be used for SSH key based authentication.'
+    root_dir:
+      default: ${CI_PROJECT_DIR}/ansible
+      description: 'Root directory containing Ansible config/inventory/playbooks.'
 
 ---
 '$[[ inputs.as ]]':
@@ -31,7 +30,7 @@ spec:
     SSH_KEY: "$[[ inputs.remote_ssh ]]"
   before_script: |
     echo "---------------------------------------------------------------------------"
-    echo "Ansible GitOps Component 🅰️ - prep | playbook - Preparing an alpine image to execute Ansible playbooks/tasks..."
+    echo "Ansible GitOps Component 🅰️ - prep | playbook - Preparing an alpine image to execute Ansible playbooks & tasks..."
     echo "---------------------------------------------------------------------------"
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
     apk add --no-cache ansible-core openssh-client rsync >/dev/null
