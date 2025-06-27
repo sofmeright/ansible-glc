@@ -31,31 +31,28 @@ spec:
     SSH_KEY: "$[[ inputs.remote_ssh ]]"
   before_script: |
     # ---------------------------------------------------------------------------
-    echo "Ad Arbitorium 🔐 - GitOps - Ansible pre-deploy - Preparing an alpine base image for deploy phase..."
+    echo "Ansible GitOps Component 🅰️ - prepare - Preparing an alpine image to execute Ansible playbooks/tasks..."
     # ---------------------------------------------------------------------------
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
-    apk add --no-cache ansible-core openssh-client rsync
+    apk add --no-cache ansible-core openssh-client rsync >/dev/null
     # ---------------------------------------------------------------------------
     echo "Installing additional modules from the ansible-galaxy collection [ansible.posix community.docker]..."
-    ansible-galaxy collection install ansible.posix
-    ansible-galaxy collection install community.docker
+    ansible-galaxy collection install ansible.posix >/dev/null
+    ansible-galaxy collection install community.docker >/dev/null
     # ---------------------------------------------------------------------------
-    # echo "Before → Enter Ansible root directory"
-    cd ${PROJECT_DIR}
+    # echo "Entering the Ansible root directory"
+    cd ${PROJECT_DIR} >/dev/null
     # ---------------------------------------------------------------------------
-    echo "Before → Adding ssh key"
+    echo "Adding the ssh key"
     echo "${SSH_KEY}" > id_rsa && chmod 600 id_rsa
+    eval $(ssh-agent -s) >/dev/null
+    ssh-add id_rsa >/dev/null
     # ---------------------------------------------------------------------------
-    eval $(ssh-agent -s)
-    # ---------------------------------------------------------------------------
-    ssh-add id_rsa
-    # ---------------------------------------------------------------------------
-    echo "Before → Setting additional environment variables"
+    echo "Setting additional environment variables..."
     export ANSIBLE_HOST_KEY_CHECKING=false
   script: |
     # ---------------------------------------------------------------------------
-    echo "Script → Executing..."
-    echo "Script → Run Ansible Playbooks"
+    echo "Ansible GitOps Component 🅰️ - playbook - Now launching the specified Ansible Playbook..."
     # ---------------------------------------------------------------------------
     ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE}
   rules:
