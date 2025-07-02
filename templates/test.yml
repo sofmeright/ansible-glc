@@ -28,6 +28,10 @@ spec:
     echo "Installing dependencies (ansible-core ansible-lint)..."
     apk add --no-cache ansible-core ansible-lint >/dev/null
     echo "---------------------------------------------------------------------------"
+    echo "Installing additional modules from the ansible-galaxy collection [ansible.posix community.docker]..."
+    ansible-galaxy collection install ansible.posix >/dev/null
+    ansible-galaxy collection install community.docker >/dev/null
+    echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory"
     cd ${ANSIBLE_DIR} >/dev/null
   script: |
