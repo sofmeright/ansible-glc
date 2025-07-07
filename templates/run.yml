@@ -35,7 +35,7 @@ spec:
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
     apk add --no-cache ansible-core openssh-client rsync >/dev/null
     echo "---------------------------------------------------------------------------"
-    echo "Installing additional modules from the ansible-galaxy collection [ansible.posix community.docker]..."
+    echo "Installing additional modules from the ansible-galaxy collection [ansible.posix ansible.windows community.docker]..."
     ansible-galaxy collection install ansible.posix >/dev/null
     ansible-galaxy collection install ansible.windows >/dev/null
     ansible-galaxy collection install community.docker >/dev/null
