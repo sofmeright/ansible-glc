@@ -33,7 +33,6 @@ spec:
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing alpine image to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
-    rm /usr/lib/python*/EXTERNALLY-MANAGED
     apk add --no-cache openssh-client rsync python3 py3-pip >/dev/null
     python3 -m ensurepip
     pip3 install ansible-core
