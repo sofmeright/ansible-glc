@@ -33,8 +33,7 @@ spec:
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing alpine image to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
-    apk add --no-cache python3 py3-pip python3-dev musl-dev krb5 krb5-dev gcc openssh-client rsync >/dev/null
-    pip3 install --no-cache-dir ansible ansible-core
+    apk add --no-cache ansible-core openssh-client rsync python3 py3-pip >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Install modules from the ansible-galaxy collection [ansible.posix ansible.windows community.docker]"
     ansible-galaxy collection install ansible.posix >/dev/null
