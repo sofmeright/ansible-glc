@@ -41,7 +41,8 @@ spec:
     ansible-galaxy collection install community.docker >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Installing pywinrm..."
-    pip install --user ansible pywinrm
+    pip3 install --upgrade pywinrm
+    # pip3 install --upgrade pywinrm[kerberos]
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
     cd ${PROJECT_DIR} >/dev/null
