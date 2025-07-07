@@ -33,9 +33,8 @@ spec:
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing alpine image to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
-    apk add --no-cache openssh-client rsync python3 pipx >/dev/null
-    pipx ensurepath
-    pipx install ansible-core
+    apk add --no-cache openssh-client rsync python3 >/dev/null
+    pip install ansible-core --break-system-packages
     echo "---------------------------------------------------------------------------"
     echo "Install modules from the ansible-galaxy collection [ansible.posix ansible.windows community.docker]"
     ansible-galaxy collection install ansible.posix >/dev/null
@@ -43,7 +42,7 @@ spec:
     ansible-galaxy collection install community.docker >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Installing pywinrm..."
-    pipx inject "pywinrm>=0.4.0" # for winrm
+    pip inject "pywinrm>=0.4.0" --break-system-packages # for winrm
     # pip install --upgrade pywinrm[kerberos]
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
