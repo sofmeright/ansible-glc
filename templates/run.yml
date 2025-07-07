@@ -56,7 +56,7 @@ spec:
     echo "---------------------------------------------------------------------------"
     ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE}
     echo "---------------------------------------------------------------------------"
-    echo # Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
+    echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
   rules:
     - if: '$CI_COMMIT_REF_NAME == "main"'
