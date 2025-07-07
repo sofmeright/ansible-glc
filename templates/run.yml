@@ -40,6 +40,9 @@ spec:
     ansible-galaxy collection install ansible.windows >/dev/null
     ansible-galaxy collection install community.docker >/dev/null
     echo "---------------------------------------------------------------------------"
+    echo "Installing pywinrm..."
+    pip install --user ansible pywinrm
+    echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
     cd ${PROJECT_DIR} >/dev/null
     echo "---------------------------------------------------------------------------"
