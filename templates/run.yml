@@ -35,6 +35,7 @@ spec:
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
     apk add --no-cache openssh-client rsync python3 pipx >/dev/null
     pipx install ansible-core
+    pipx ensurepath
     echo "---------------------------------------------------------------------------"
     echo "Install modules from the ansible-galaxy collection [ansible.posix ansible.windows community.docker]"
     ansible-galaxy collection install ansible.posix >/dev/null
