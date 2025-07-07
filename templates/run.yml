@@ -34,7 +34,7 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo "Installing dependencies [ansible-core openssh-client rsync]..."
     apk add --no-cache python3 py3-pip python3-dev musl-dev krb5 krb5-dev gcc openssh-client rsync >/dev/null
-    python3 -m pip install --user ansible-core
+    pip3 install --no-cache-dir ansible ansible-core
     echo "---------------------------------------------------------------------------"
     echo "Install modules from the ansible-galaxy collection [ansible.posix ansible.windows community.docker]"
     ansible-galaxy collection install ansible.posix >/dev/null
@@ -42,7 +42,7 @@ spec:
     ansible-galaxy collection install community.docker >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Installing pywinrm..."
-    python3 -m pip install --user "pywinrm>=0.4.0"  # for winrm
+    pip3 install --no-cache-dir "pywinrm>=0.4.0"  # for winrm
     # pip3 install --upgrade pywinrm[kerberos]
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
