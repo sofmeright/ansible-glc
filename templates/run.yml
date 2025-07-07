@@ -38,9 +38,9 @@ spec:
     pipx ensurepath
     echo "---------------------------------------------------------------------------"
     echo "Install modules from the ansible-galaxy collection [ansible.posix ansible.windows community.docker]"
-    ansible-galaxy collection install ansible.posix >/dev/null
-    ansible-galaxy collection install ansible.windows >/dev/null
-    ansible-galaxy collection install community.docker >/dev/null
+    pipx ansible-galaxy collection install ansible.posix >/dev/null
+    pipx ansible-galaxy collection install ansible.windows >/dev/null
+    pipx ansible-galaxy collection install community.docker >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Installing pywinrm..."
     pipx inject "pywinrm>=0.4.0"  # for winrm
