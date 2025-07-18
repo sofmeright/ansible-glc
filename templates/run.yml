@@ -18,7 +18,7 @@ spec:
       description: 'Root directory containing Ansible config, inventory, and playbooks.'
     remote_windows_pass:
       default: ''
-      description 'The password that will be used to authenticate to non domain joined Windows machines'
+      description: 'The password that will be used to authenticate to non domain joined Windows machines'
 
 ---
 '$[[ inputs.as ]]':
