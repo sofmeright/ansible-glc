@@ -16,6 +16,9 @@ spec:
     root_dir:
       default: ${CI_PROJECT_DIR}/ansible
       description: 'Root directory containing Ansible config, inventory, and playbooks.'
+    remote_windows_pass:
+      default: ""
+      description 'The password that will be used to authenticate to non domain joined Windows machines'
 
 ---
 '$[[ inputs.as ]]':
@@ -28,6 +31,7 @@ spec:
     PROJECT_FILE: "$[[ inputs.project_file ]]"
     INVENTORY_FILE: "$[[ inputs.inventory_file ]]"
     SSH_KEY: "$[[ inputs.remote_ssh ]]"
+    WINDOWS_ANSIBLE_PASSWORD: "$[[ inputs.remote_windows_pass ]]"
   before_script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing alpine image to execute Ansible playbooks & tasks"
