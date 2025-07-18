@@ -46,7 +46,7 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
-    ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE}
+    ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE} -e ansible_windows_password=$WINDOWS_ANSIBLE_PASSWORD
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
