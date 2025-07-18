@@ -17,7 +17,7 @@ spec:
       default: ${CI_PROJECT_DIR}/ansible
       description: 'Root directory containing Ansible config, inventory, and playbooks.'
     remote_windows_pass:
-      default: ""
+      default: ''
       description 'The password that will be used to authenticate to non domain joined Windows machines'
 
 ---
