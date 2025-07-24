@@ -34,7 +34,7 @@ spec:
     WINDOWS_ANSIBLE_PASSWORD: "$[[ inputs.remote_windows_pass ]]"
   before_script: |
     echo "---------------------------------------------------------------------------"
-    echo "Ansible GitOps Component 🅰️ - prepare - Preparing alpine image to execute Ansible playbooks & tasks"
+    echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
     cd ${PROJECT_DIR} >/dev/null
