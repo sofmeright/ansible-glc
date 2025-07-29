@@ -1,93 +1,119 @@
-# Ansible
+# 🅰️ Ansible GitOps Component
 
+This GitLab component runs Ansible playbooks in a structured and GitOps-friendly way. It supports secure key injection, Windows host compatibility, and full access to GitLab CI/CD environment variables for API calls, tagging, and traceability.
 
+> 🔧 Requires GitLab 15.11+ and [Component CI/CD syntax](https://docs.gitlab.com/ee/ci/components/).
 
-## Getting started
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T41IT163)
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+---
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## 📦 Usage
 
-## Add your files
+Add the component to your `.gitlab-ci.yml`:
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+```yaml
+deploy:
+  stage: deploy
+  needs: [sync-fs]
+  component: $CI_SERVER_FQDN/components/ansible/run@~2
+  inputs:
+    project_file: "ansible/playbooks/deploy.yaml"
+    ssh_private_key: $SSH_PRIVATE_KEY
+    remote_windows_pass: $ANSIBLE_WINDOWS_PASSWORD
+    ansible_dir: "$CI_PROJECT_DIR/ansible"
+    inventory_file: "$CI_PROJECT_DIR/ansible/inventory"
 
+    ci_project_dir: "$CI_PROJECT_DIR"
+    ci_commit_tag: "$CI_COMMIT_TAG"
+    gitlab_token: "$GITLAB_TOKEN"
+    gitlab_branch: "main"
+    gitlab_api_url: "$CI_API_V4_URL"
+    gitlab_project_id: "$CI_PROJECT_ID"
 ```
-cd existing_repo
-git remote add origin https://gitlab.prplanit.com/components/ansible.git
-git branch -M main
-git push -uf origin main
+# ⚙️ Inputs
+
+### Primary Inputs
+
+| Name                  | Required | Default                               | Description                                                       |
+| --------------------- | -------- | ------------------------------------- | ----------------------------------------------------------------- |
+| `project_file`        | ✅        | *None*                                | Path to the Ansible playbook to run.                              |
+| `ssh_private_key`     | ✅        | *None*                                | SSH private key to access remote hosts.                           |
+| `remote_windows_pass` | 🚫       | `""`                                  | Password used for Ansible to connect to non-domain Windows hosts. |
+| `ansible_dir`         | 🚫       | `${CI_PROJECT_DIR}/ansible`           | Root folder of your Ansible project.                              |
+| `inventory_file`      | 🚫       | `${CI_PROJECT_DIR}/ansible/inventory` | Inventory file to use.                                            |
+
+### GitLab Context Inputs
+
+These allow for easy API interaction and Git-aware deployments.
+
+| Name                | Default           | Description                                                  |
+| ------------------- | ----------------- | ------------------------------------------------------------ |
+| `ci_project_dir`    | `$CI_PROJECT_DIR` | Project directory on runner.                                 |
+| `ci_commit_tag`     | `$CI_COMMIT_TAG`  | Tag (if any) triggering the pipeline.                        |
+| `gitlab_token`      | `$GITLAB_TOKEN`   | Token used for GitLab API auth.                              |
+| `gitlab_branch`     | `main`            | Branch to commit back to (if applicable).                    |
+| `gitlab_api_url`    | `$CI_API_V4_URL`  | API endpoint for GitLab (e.g., `https://gitlab.com/api/v4`). |
+| `gitlab_project_id` | `$CI_PROJECT_ID`  | Numeric project ID.                                          |
+
+
+## 🔐 Secrets and SSH
+
+The component automatically:
+
+- Writes the ssh_private_key to a secure id_rsa file
+- Adds it to the SSH agent
+- Disables host key checking to reduce CI pipeline interruptions
+- This makes it easy to connect to remote infrastructure without exposing secrets in job logs.
+
+## 💡 Windows Support
+To target Windows hosts (e.g., for winrm), set the remote_windows_pass and configure your inventory accordingly.
+
+Example:
+```ini
+192.168.1.20 ansible_user=Administrator ansible_connection=winrm ansible_winrm_server_cert_validation=i
 ```
 
-## Integrate with your tools
+## 📝 Output
 
-- [ ] [Set up project integrations](https://gitlab.prplanit.com/components/ansible/-/settings/integrations)
+All output is printed cleanly in GitLab’s job log with labeled sections:
 
-## Collaborate with your team
+- SSH setup
+- Directory navigation
+- Playbook execution
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+This makes debugging and traceability straightforward for infrastructure teams.
 
-## Test and Deploy
+## 🧪 Example Inventory
+```ini
+[linux]
+192.168.1.10 ansible_user=ubuntu
 
-Use the built-in continuous integration in GitLab.
+[windows]
+192.168.1.20 ansible_user=Administrator ansible_connection=winrm ansible_winrm_server_cert_validation=ignore
+```
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## 🚀 Release Highlights
+- 🔄 Refactored to use Component CI syntax
+- 🧠 Now injects full GitLab CI/CD context
+- 🪪 SSH key configuration is handled automatically
+- 🪟 Windows support enabled with remote_windows_pass
+- ⚠️ Breaking Change: older jobs using custom script/entrypoints should migrate to this standardized component format
 
-***
+### 📜 Disclaimer
 
-# Editing this README
+> The Ansible GitOps Component (“Component”) is provided *as-is*, with zero guarantees—express, implied, or accidentally conjured via a mistyped YAML key. By using this Component, you accept that things might go wonderfully… or go full `rm -rf /` (hopefully not, but hey, Ansible *can* be spicy).
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+> The author assumes no responsibility for any blown-up infrastructure, botched deployments, inexplicable `UNREACHABLE` errors, or sudden desires to rewrite your entire infra in Terraform. If using this Component causes you to rethink your life choices, deep dive into the Ansible documentation abyss, or spiral into 2am playbook debugging marathons—still not liable.
 
-## Suggestions for a good README
+Not responsible if:
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+- Your CI pipeline mutinies and decides to deploy to prod at 3am.
+- Your Windows hosts suddenly go on strike.
+- Ansible decides to lint your soul instead of your YAML.
 
-## Name
-Choose a self-explaining name for your project.
+> Conversely, if everything *does* go off without a hitch, that’s probably thanks to the tireless efforts of the Open Source community, Red Hat’s excellent documentation, and sheer dumb luck. The developer of this Component takes no credit for any miracles.
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+> Use responsibly, test ruthlessly, and always keep `--check` mode close to your heart.
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+> Ansible: Because sometimes, clicking through 12 servers manually is just not it.
