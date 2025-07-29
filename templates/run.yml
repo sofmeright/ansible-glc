@@ -71,15 +71,15 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
-    ansible-playbook -i ${ANSIBLE_INVENTORY} ${ANSIBLE_PLAYBOOK} \
-      -e ansible_host_key_checking=$ANSIBLE_HOST_KEY_CHECKING \
-      -e ci_commit_tag=$CI_COMMIT_TAG \
-      -e ci_project_dir=$CI_PROJECT_DIR \
-      -e gitlab_api_url=$CI_API_V4_URL \
-      -e gitlab_branch=$GITLAB_BRANCH \
-      -e gitlab_project_id=$CI_PROJECT_ID \
-      -e gitlab_token=$GITLAB_TOKEN \
-      -e windows_password=$WINDOWS_PASSWORD
+    ansible-playbook -i "${ANSIBLE_INVENTORY}" "${ANSIBLE_PLAYBOOK}" \
+      -e "ansible_host_key_checking=${ANSIBLE_HOST_KEY_CHECKING}" \
+      -e "ci_commit_tag=${CI_COMMIT_TAG}" \
+      -e "ci_project_dir=${CI_PROJECT_DIR}" \
+      -e "gitlab_api_url=${CI_API_V4_URL}" \
+      -e "gitlab_branch=${GITLAB_BRANCH}" \
+      -e "gitlab_project_id=${CI_PROJECT_ID}" \
+      -e "gitlab_token=${GITLAB_TOKEN}" \
+      -e "windows_password=${WINDOWS_PASSWORD}"
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
