@@ -20,6 +20,25 @@ spec:
       default: ''
       description: 'The password used to authenticate to non domain joined Windows machines'
 
+    ci_project_dir:
+      default: $CI_PROJECT_DIR
+      description: 'The absolute path to the project directory on the GitLab runner.'
+    ci_commit_tag:
+      default: $CI_COMMIT_TAG
+      description: 'The tag for this pipeline execution.'
+    gitlab_token:
+      default: $GITLAB_TOKEN
+      description: 'Personal access or CI/CD token used to authenticate GitLab API calls.'
+    gitlab_branch:
+      default: main
+      description: 'The Git branch to target for updates or commits.'
+    gitlab_api_url:
+      default: $CI_API_V4_URL
+      description: 'The GitLab API endpoint (e.g., https://gitlab.example.com/api/v4).'
+    gitlab_project_id:
+      default: $CI_PROJECT_ID
+      description: 'The numeric ID of the GitLab project.'
+
 ---
 '$[[ inputs.as ]]':
   stage: '$[[ inputs.stage ]]'
