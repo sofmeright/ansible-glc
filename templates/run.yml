@@ -64,13 +64,11 @@ spec:
       # fi
     echo "---------------------------------------------------------------------------"
     echo "Preparing SSH key for Ansible..."
-    mkdir -p ~/.ssh && chmod 700 ~/.ssh
-
-    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    chmod 600 ~/.ssh/id_rsa
-
-    eval "$(ssh-agent -s)"
-    ssh-add ~/.ssh/id_rsa
+    echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    mkdir -p ~/.ssh
+    touch ~/.ssh/config
+    touch ~/.ssh/known_hosts
+    chmod -R 400 ~/.ssh
 
   script: |
     echo "---------------------------------------------------------------------------"
