@@ -72,8 +72,8 @@ spec:
     export GIT_SSH_COMMAND="ssh -F $(pwd)/tmp_ssh/config"
     export ANSIBLE_SSH_ARGS="-F $(pwd)/tmp_ssh/config"
     # Optional: test the key
-    echo "🔑 Testing SSH key..."
-    ssh -F ./tmp_ssh/config -T git@yourserver.com || echo "⚠️ SSH key test failed or host not reachable (continuing)"
+    #echo "🔑 Testing SSH key..."
+    #ssh -F ./tmp_ssh/config -T git@yourserver.com || echo "⚠️ SSH key test failed or host not reachable (continuing)"
     # Optional: Set known_hosts if you connect to GitLab or any host
     # ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
     # chmod 644 ~/.ssh/known_hosts
