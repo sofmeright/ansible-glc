@@ -60,40 +60,26 @@ spec:
     test -d "${WORKING_DIR}" || { echo "Directory ${WORKING_DIR} not found"; exit 1; }
     cd "${WORKING_DIR}"
     echo "---------------------------------------------------------------------------"
-    echo "Preparing SSH key for Ansible..."
-    # Start agent
-    eval "$(ssh-agent -s)"
-    mkdir -p ~/.ssh
-    chmod 700 ~/.ssh
-
-    # Inject private key from GitLab CI variable content
-    if [[ -f "$SSH_PRIVATE_KEY" ]]; then
-        cat "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-      else
-        echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-      fi
-    chmod 400 ~/.ssh/id_rsa
-
-    # Validate key format
-    if ssh-keygen -y -f ~/.ssh/id_rsa >/dev/null 2>&1; then
-        echo "✅ SSH key is valid"
-        ssh-add ~/.ssh/id_rsa
-    else
-        echo "❌ SSH key is invalid or malformed"
-        head -n 5 ~/.ssh/id_rsa
-        exit 1
-    fi
-
-    # 🔍 Diagnostic: List all loaded keys and print fingerprints
-    echo "🔍 Currently loaded SSH identities:"
-    ssh-add -l || echo "❌ No SSH keys are loaded into agent!"
-
-    echo "🧾 Fingerprint of injected key:"
-    ssh-keygen -lf ~/.ssh/id_rsa
-
-    echo "Restricting SSH keys allowed to uploaded key only..."
-    echo -e "Host *\n  IdentitiesOnly yes\n  IdentityFile ~/.ssh/id_rsa" > ~/.ssh/config
-    chmod 600 ~/.ssh/config
+    echo "Install ssh-agent if not already installed, it is required by Docker."
+    ## (change apt-get to yum if you use an RPM-based image)
+    echo "Installing the ssh-agent, openssh-client, and rsync..."
+    command -v ssh-agent >/dev/null || ( apt-get update -y >/dev/null && apt-get install openssh-client rsync -y >/dev/null )
+    echo "---------------------------------------------------------------------------"
+    echo "Starting ssh-agent..." # (inside the build environment)
+    eval $(ssh-agent -s) >/dev/null
+    echo "---------------------------------------------------------------------------"
+    ## Give the right permissions, otherwise ssh-add will refuse to add files
+    ## Add the SSH key stored in SSH_PRIVATE_KEY file type CI/CD variable to the agent store
+    echo "Loading SSH_PRIVATE_KEY from Gitlab CI/CD Variables into the agent store..."
+    chmod 400 "$SSH_PRIVATE_KEY"  >/dev/null
+    ssh-add   "$SSH_PRIVATE_KEY"  >/dev/null
+    echo "---------------------------------------------------------------------------"
+    echo "Creating SSH directory & confirming the private key permissions are valid..."
+    mkdir -p  ~/.ssh          >/dev/null
+    chmod 700 ~/.ssh          >/dev/null
+    touch ~/.ssh/known_hosts  >/dev/null
+    echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_rsa
+    chmod 0400 ~/.ssh/id_rsa  >/dev/null
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
