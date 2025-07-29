@@ -16,7 +16,7 @@ Add the component to your `.gitlab-ci.yml`:
 deploy:
   stage: deploy
   needs: [sync-fs]
-  component: $CI_SERVER_FQDN/components/ansible/run@~2
+  component: $CI_SERVER_FQDN/components/ansible/run@~latest
   inputs:
     project_file: "ansible/playbooks/deploy.yaml"
     ssh_private_key: $SSH_PRIVATE_KEY
