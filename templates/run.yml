@@ -64,10 +64,8 @@ spec:
       fi
     echo "---------------------------------------------------------------------------"
     echo "Properly configuring the ssh key for the ansible environment..."
-    if [[ -n "$SSH_PRIVATE_KEY" ]]; then
-        echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
-        eval $(ssh-agent -s) >/dev/null
-        ssh-add id_rsa >/dev/null
+    if [ -n "$WORKING_DIR" ]; then
+        cd "$WORKING_DIR" || { echo "❌ WORKING_DIR does not exist: $WORKING_DIR" && exit 1; }
       fi
   script: |
     echo "---------------------------------------------------------------------------"
