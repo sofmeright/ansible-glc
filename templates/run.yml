@@ -67,7 +67,11 @@ spec:
     chmod 700 ~/.ssh
 
     # Inject private key from GitLab CI variable content
-    cat "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    if [[ -f "$SSH_PRIVATE_KEY" ]]; then
+        cat "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+      else
+        echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+      fi
     chmod 400 ~/.ssh/id_rsa
 
     # Validate key format
