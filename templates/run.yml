@@ -28,7 +28,7 @@ spec:
       default: $GITLAB_TOKEN
       description: 'Token for authenticating GitLab API calls.'
     gitlab_branch:
-      default: $CI_COMMIT_REF_NAME
+      default: main
       description: 'Target Git branch for commits.'
     gitlab_api_url:
       default: $CI_API_V4_URL
