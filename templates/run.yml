@@ -70,6 +70,7 @@ spec:
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
+    ls -l
     cd ${CI_PROJECT_DIR} >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Properly configuring the ssh key for the ansible environment..."
