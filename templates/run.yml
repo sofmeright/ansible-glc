@@ -50,7 +50,7 @@ spec:
     GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
     SSH_PRIVATE_KEY: "$[[ inputs.ssh_private_key ]]"
     WINDOWS_PASSWORD: "$[[ inputs.windows_password ]]"
-    WORKING_DIR: "$[[ inputs.working_dir | expand_vars ]]"
+    WORKING_DIR: $[[ inputs.working_dir | expand_vars ]]
     # Injected GitLab CI/CD context variables
     CI_API_V4_URL: "${CI_API_V4_URL}"
     CI_COMMIT_TAG: "${CI_COMMIT_TAG}"
