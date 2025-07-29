@@ -64,25 +64,22 @@ spec:
 
     # Start agent
     eval "$(ssh-agent -s)"
-
-    # Create .ssh dir before writing key
     mkdir -p ~/.ssh
     chmod 700 ~/.ssh
 
-    # Write key to disk
-    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    # Read the contents of the file, not the file path
+    cat "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     chmod 400 ~/.ssh/id_rsa
 
     # Validate key
     if ssh-keygen -y -f ~/.ssh/id_rsa >/dev/null 2>&1; then
-      echo "✅ SSH key is valid"
-      ssh-add ~/.ssh/id_rsa
-    else
-      echo "❌ SSH key is invalid or malformed"
-      head -n 5 ~/.ssh/id_rsa
-      exit 1
-    fi
-
+        echo "✅ SSH key is valid"
+        ssh-add ~/.ssh/id_rsa
+      else
+        echo "❌ SSH key is invalid or malformed"
+        head -n 5 ~/.ssh/id_rsa
+        exit 1
+      fi
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
