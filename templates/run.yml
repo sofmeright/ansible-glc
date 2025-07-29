@@ -52,7 +52,10 @@ spec:
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
   before_script: |
-    echo .
+    echo "🚫 Removing any stale keys..."
+    rm -rf ~/.ssh
+    mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    # Continue with key setup...
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
