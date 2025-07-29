@@ -52,26 +52,7 @@ spec:
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
   before_script: |
-    # Set up custom SSH dir
-    mkdir -p ./tmp_ssh
-    chmod 700 ./tmp_ssh
-
-    # Write the SSH private key from GitLab CI/CD variable
-    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ./tmp_ssh/id_rsa
-    chmod 400 ./tmp_ssh/id_rsa
-
-    # Generate SSH config to use the custom key and disable strict host checking
-    cat <<EOF > ./tmp_ssh/config
-    Host *
-      IdentityFile $(pwd)/tmp_ssh/id_rsa
-      StrictHostKeyChecking no
-      UserKnownHostsFile=/dev/null
-    EOF
-    chmod 600 ./tmp_ssh/config
-
-    # Export SSH configuration for Git and Ansible to use
-    export GIT_SSH_COMMAND="ssh -F $(pwd)/tmp_ssh/config"
-    export ANSIBLE_SSH_ARGS="-F $(pwd)/tmp_ssh/config"
+    echo .
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
