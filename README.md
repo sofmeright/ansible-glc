@@ -36,11 +36,11 @@ deploy:
 
 | Name                  | Required | Default                               | Description                                                       |
 | --------------------- | -------- | ------------------------------------- | ----------------------------------------------------------------- |
-| `project_file`        | ✅        | *None*                                | Path to the Ansible playbook to run.                              |
-| `ssh_private_key`     | ✅        | *None*                                | SSH private key to access remote hosts.                           |
-| `remote_windows_pass` | 🚫       | `""`                                  | Password used for Ansible to connect to non-domain Windows hosts. |
 | `ansible_dir`         | 🚫       | `${CI_PROJECT_DIR}/ansible`           | Root folder of your Ansible project.                              |
-| `inventory_file`      | 🚫       | `${CI_PROJECT_DIR}/ansible/inventory` | Inventory file to use.                                            |
+| `ansible_inventory`   | 🚫       | `${CI_PROJECT_DIR}/ansible/inventory` | Inventory file to use.                                            |
+| `ansible_playbook`    | ✅        | *None*                                | Path to the Ansible playbook to run.                              |
+| `ssh_private_key`     | ✅        | *None*                                | SSH private key to access remote hosts.                           |
+| `windows_password`    | 🚫       | `""`                                  | Password used for Ansible to connect to non-domain Windows hosts. |
 
 ### GitLab Context Inputs
 
@@ -48,12 +48,12 @@ These allow for easy API interaction and Git-aware deployments.
 
 | Name                | Default           | Description                                                  |
 | ------------------- | ----------------- | ------------------------------------------------------------ |
-| `ci_project_dir`    | `$CI_PROJECT_DIR` | Project directory on runner.                                 |
 | `ci_commit_tag`     | `$CI_COMMIT_TAG`  | Tag (if any) triggering the pipeline.                        |
-| `gitlab_token`      | `$GITLAB_TOKEN`   | Token used for GitLab API auth.                              |
-| `gitlab_branch`     | `main`            | Branch to commit back to (if applicable).                    |
+| `ci_project_dir`    | `$CI_PROJECT_DIR` | Project directory on runner.                                 |
 | `gitlab_api_url`    | `$CI_API_V4_URL`  | API endpoint for GitLab (e.g., `https://gitlab.com/api/v4`). |
+| `gitlab_branch`     | `main`            | Branch to commit back to (if applicable).                    |
 | `gitlab_project_id` | `$CI_PROJECT_ID`  | Numeric project ID.                                          |
+| `gitlab_token`      | `$GITLAB_TOKEN`   | Token used for GitLab API auth.                              |
 
 
 ## 🔐 Secrets and SSH
