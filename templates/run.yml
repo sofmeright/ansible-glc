@@ -79,7 +79,7 @@ spec:
       -e gitlab_branch=$GITLAB_BRANCH \
       -e gitlab_project_id=$CI_PROJECT_ID \
       -e gitlab_token=$GITLAB_TOKEN \
-      -e windows_password=$WINDOWS_PASSWORD \
+      -e windows_password=$WINDOWS_PASSWORD
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
