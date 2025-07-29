@@ -59,24 +59,27 @@ spec:
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     # echo "Entering the Ansible root directory..."
-    cd ${WORKING_DIR} >/dev/null
+    if [[ -n "$WORKING_DIR" ]]; then
+        cd "$WORKING_DIR" || { echo "❌ WORKING_DIR does not exist: $WORKING_DIR" && exit 1; }
+      fi
     echo "---------------------------------------------------------------------------"
     echo "Properly configuring the ssh key for the ansible environment..."
-    echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
-    eval $(ssh-agent -s) >/dev/null
-    ssh-add id_rsa >/dev/null
+    if [[ -n "$SSH_PRIVATE_KEY" ]]; then
+        echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
+        eval $(ssh-agent -s) >/dev/null
+        ssh-add id_rsa >/dev/null
+      fi
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
     ansible-playbook -i ${ANSIBLE_INVENTORY} ${ANSIBLE_PLAYBOOK} \
-      -e ansible_dir=$ANSIBLE_DIR \
       -e ansible_host_key_checking=$ANSIBLE_HOST_KEY_CHECKING \
       -e ci_commit_tag=$CI_COMMIT_TAG \
       -e ci_project_dir=$CI_PROJECT_DIR \
       -e gitlab_api_url=$CI_API_V4_URL \
       -e gitlab_branch=$GITLAB_BRANCH \
-      -e gitlab_project_id=$CI_PROJECT_ID
+      -e gitlab_project_id=$CI_PROJECT_ID \
       -e gitlab_token=$GITLAB_TOKEN \
       -e windows_password=$WINDOWS_PASSWORD \
     echo "---------------------------------------------------------------------------"
