@@ -52,26 +52,14 @@ spec:
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
   before_script: |
-    eval "$(ssh-agent -s)"
     mkdir -p ~/.ssh
+    echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_rsa
+    chmod 600 ~/.ssh/id_rsa
     chmod 700 ~/.ssh
-
-    # Read the contents of the file, not the file path
-    if [[ -f "$SSH_PRIVATE_KEY" ]]; then
-        cat "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-      else
-        echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-      fi
-    chmod 400 ~/.ssh/id_rsa
-    # Validate key
-    if ssh-keygen -y -f ~/.ssh/id_rsa >/dev/null 2>&1; then
-        echo "✅ SSH key is valid"
-        ssh-add ~/.ssh/id_rsa
-      else
-        echo "❌ SSH key is invalid or malformed"
-        head -n 5 ~/.ssh/id_rsa
-        exit 1
-      fi
+    eval "$(ssh-agent -s)"
+    ssh-add ~/.ssh/id_rsa
+    ssh-add -l || echo "No keys loaded!"
+    echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
