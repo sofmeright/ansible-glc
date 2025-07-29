@@ -59,9 +59,7 @@ spec:
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
-    # if [[ -n "$WORKING_DIR" ]]; then
-        # cd "$WORKING_DIR" || { echo "❌ WORKING_DIR does not exist: $WORKING_DIR" && exit 1; }
-      # fi
+    cd ${CI_PROJECT_DIR}/ansible
     echo "---------------------------------------------------------------------------"
     echo "Preparing SSH key for Ansible..."
     echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
