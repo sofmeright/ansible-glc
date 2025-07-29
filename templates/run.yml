@@ -41,7 +41,7 @@ spec:
       default: $GITLAB_TOKEN
       description: 'Token for authenticating GitLab API calls.'
 
-    remote_windows_pass:
+    windows_password:
       default: ''
       description: 'Password for non-domain Windows hosts.'
 
