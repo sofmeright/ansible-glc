@@ -76,9 +76,9 @@ spec:
     echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
     eval $(ssh-agent -s) >/dev/null
     ssh-add id_rsa >/dev/null
-    echo "---------------------------------------------------------------------------"
-    echo "Setting additional environment variables..."
-    export ANSIBLE_HOST_KEY_CHECKING=false
+    # echo "---------------------------------------------------------------------------"
+    # echo "Setting additional environment variables..."
+    # export ANSIBLE_HOST_KEY_CHECKING=false
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
