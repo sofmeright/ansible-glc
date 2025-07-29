@@ -6,44 +6,33 @@ spec:
     stage:
       default: ansible
 
-    ansible_dir:
-      default: ${CI_PROJECT_DIR}/ansible
-      description: 'Directory containing Ansible playbooks and configs.'
     ansible_host_key_checking:
       default: false
       description: Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.)
     ansible_inventory:
-      default: ${CI_PROJECT_DIR}/ansible/inventory
+      default: ansible/inventory
       description: 'Ansible inventory file with host targets.'
     ansible_playbook:
       description: 'Ansible playbook filename.'
 
     ssh_private_key:
+      default: ''
       description: 'SSH private key for SSH key-based auth.'
 
-    ci_commit_tag:
-      default: $CI_COMMIT_TAG
-      description: 'The current pipeline tag.'
-    ci_project_dir:
-      default: $CI_PROJECT_DIR
-      description: 'Absolute path to the repo root on the GitLab runner.'
-
-    gitlab_api_url:
-      default: $CI_API_V4_URL
-      description: 'GitLab API endpoint URL.'
     gitlab_branch:
       default: main
       description: 'Target Git branch for commits.'
-    gitlab_project_id:
-      default: $CI_PROJECT_ID
-      description: 'Numeric GitLab project ID.'
     gitlab_token:
-      default: $GITLAB_TOKEN
+      default: ''
       description: 'Token for authenticating GitLab API calls.'
 
     windows_password:
       default: ''
       description: 'Password for non-domain Windows hosts.'
+
+    working_dir:
+      default: ''
+      description: 'The base path to assign during ansible execution.'
 
 ---
 '$[[ inputs.as ]]':
@@ -52,34 +41,30 @@ spec:
     name: cr.pcfae.com/prplanit/ansible:2.18.6	
     entrypoint: [""]
   variables:
-    ANSIBLE_DIR: "$[[ inputs.ansible_dir ]]"
-    ANSIBLE_HOST_KEY_CHECKING: "[[ inputs.ansible_host_key_checking ]]"
+    ANSIBLE_HOST_KEY_CHECKING: "$[[ inputs.ansible_host_key_checking ]]"
     ANSIBLE_INVENTORY: "$[[ inputs.ansible_inventory ]]"
     ANSIBLE_PLAYBOOK: "$[[ inputs.ansible_playbook ]]"
-    SSH_PRIVATE_KEY: "$[[ inputs.ssh_private_key ]]"
-    # Injected GitLab CI/CD context variables
-    CI_API_V4_URL: "$[[ inputs.gitlab_api_url ]]"
-    CI_COMMIT_TAG: "$[[ inputs.ci_commit_tag ]]"
-    CI_PROJECT_DIR: "$[[ inputs.ci_project_dir ]]"
-    CI_PROJECT_ID: "$[[ inputs.gitlab_project_id ]]"
     GITLAB_BRANCH: "$[[ inputs.gitlab_branch ]]"
     GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
+    SSH_PRIVATE_KEY: "$[[ inputs.ssh_private_key ]]"
     WINDOWS_PASSWORD: "$[[ inputs.windows_password ]]"
+    WORKING_DIR: "$[[ inputs.working_dir ]]"
+    # Injected GitLab CI/CD context variables
+    CI_API_V4_URL: "${CI_API_V4_URL}"
+    CI_COMMIT_TAG: "${CI_COMMIT_TAG}"
+    CI_PROJECT_DIR: "${CI_PROJECT_DIR}"
+    CI_PROJECT_ID: "${CI_PROJECT_ID}"
   before_script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
-    # echo "Entering the Ansible root directory..." # Retired segment, no longer needed after refactor.
-    # ls -l
-    # cd ${CI_PROJECT_DIR} >/dev/null
-    # echo "---------------------------------------------------------------------------"
+    # echo "Entering the Ansible root directory..."
+    cd ${WORKING_DIR} >/dev/null
+    echo "---------------------------------------------------------------------------"
     echo "Properly configuring the ssh key for the ansible environment..."
     echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
     eval $(ssh-agent -s) >/dev/null
     ssh-add id_rsa >/dev/null
-    # echo "---------------------------------------------------------------------------"
-    # echo "Setting additional environment variables..."
-    # export ANSIBLE_HOST_KEY_CHECKING=false
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
