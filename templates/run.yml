@@ -6,28 +6,28 @@ spec:
     stage:
       default: ansible
 
+    ansible_dir:
+      default: ${CI_PROJECT_DIR}/ansible
+      description: 'Directory containing Ansible playbooks and configs.'
+    ansible_host_key_checking:
+      default: false
+      description: Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.)
     ansible_inventory:
       default: ${CI_PROJECT_DIR}/ansible/inventory
       description: 'Ansible inventory file with host targets.'
     ansible_playbook:
       description: 'Ansible playbook filename.'
-    ansible_dir:
-      default: ${CI_PROJECT_DIR}/ansible
-      description: 'Directory containing Ansible playbooks and configs.'
 
     ssh_private_key:
       description: 'SSH private key for SSH key-based auth.'
 
-    ci_project_dir:
-      default: $CI_PROJECT_DIR
-      description: 'Absolute path to the repo root on the GitLab runner.'
     ci_commit_tag:
       default: $CI_COMMIT_TAG
       description: 'The current pipeline tag.'
+    ci_project_dir:
+      default: $CI_PROJECT_DIR
+      description: 'Absolute path to the repo root on the GitLab runner.'
 
-    gitlab_token:
-      default: $GITLAB_TOKEN
-      description: 'Token for authenticating GitLab API calls.'
     gitlab_api_url:
       default: $CI_API_V4_URL
       description: 'GitLab API endpoint URL.'
@@ -37,6 +37,9 @@ spec:
     gitlab_project_id:
       default: $CI_PROJECT_ID
       description: 'Numeric GitLab project ID.'
+    gitlab_token:
+      default: $GITLAB_TOKEN
+      description: 'Token for authenticating GitLab API calls.'
 
     remote_windows_pass:
       default: ''
@@ -50,8 +53,9 @@ spec:
     entrypoint: [""]
   variables:
     ANSIBLE_DIR: "$[[ inputs.ansible_dir ]]"
-    ANSIBLE_PLAYBOOK: "$[[ inputs.ansible_playbook ]]"
+    ANSIBLE_HOST_KEY_CHECKING: "[[ inputs.ansible_host_key_checking ]]"
     ANSIBLE_INVENTORY: "$[[ inputs.ansible_inventory ]]"
+    ANSIBLE_PLAYBOOK: "$[[ inputs.ansible_playbook ]]"
     SSH_PRIVATE_KEY: "$[[ inputs.ssh_private_key ]]"
     # Injected GitLab CI/CD context variables
     CI_API_V4_URL: "$[[ inputs.gitlab_api_url ]]"
@@ -60,13 +64,13 @@ spec:
     CI_PROJECT_ID: "$[[ inputs.gitlab_project_id ]]"
     GITLAB_BRANCH: "$[[ inputs.gitlab_branch ]]"
     GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
-    WINDOWS_ANSIBLE_PASSWORD: "$[[ inputs.remote_windows_pass ]]"
+    WINDOWS_PASSWORD: "$[[ inputs.windows_password ]]"
   before_script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
-    cd ${ANSIBLE_DIR} >/dev/null
+    cd ${CI_PROJECT_DIR} >/dev/null
     echo "---------------------------------------------------------------------------"
     echo "Properly configuring the ssh key for the ansible environment..."
     echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
@@ -80,13 +84,15 @@ spec:
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
     ansible-playbook -i ${ANSIBLE_INVENTORY} ${ANSIBLE_PLAYBOOK} \
-      -e ansible_windows_password=$WINDOWS_ANSIBLE_PASSWORD \
-      -e ci_project_dir=$CI_PROJECT_DIR \
+      -e ansible_dir=$ANSIBLE_DIR \
+      -e ansible_host_key_checking=$ANSIBLE_HOST_KEY_CHECKING \
       -e ci_commit_tag=$CI_COMMIT_TAG \
-      -e gitlab_token=$GITLAB_TOKEN \
-      -e gitlab_branch=$GITLAB_BRANCH \
+      -e ci_project_dir=$CI_PROJECT_DIR \
       -e gitlab_api_url=$CI_API_V4_URL \
+      -e gitlab_branch=$GITLAB_BRANCH \
       -e gitlab_project_id=$CI_PROJECT_ID
+      -e gitlab_token=$GITLAB_TOKEN \
+      -e windows_password=$WINDOWS_PASSWORD \
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
