@@ -7,38 +7,33 @@ spec:
     stage:
       default: ansible
 
-    inventory_file:
-      default: ${CI_PROJECT_DIR}/ansible/inventory
-      description: 'An Ansible inventory file that identifies hosts we can target.'
-    project_file:
-      description: 'The filename of a valid Ansible Playbook that will be executed.'
-    remote_ssh:
-      description: 'An SSH private key stored as a CI/CD variable for SSH key-based auth.'
-    root_dir:
-      default: ${CI_PROJECT_DIR}/ansible
-      description: 'Root directory containing Ansible config, inventory, and playbooks.'
-    remote_windows_pass:
-      default: ''
-      description: 'The password used to authenticate to non domain joined Windows machines'
+    ansible_host_key_checking:
+      default: false
+      description: Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.)
+    ansible_inventory:
+      default: ansible/inventory
+      description: 'Ansible inventory file with host targets.'
+    ansible_playbook:
+      description: 'Ansible playbook filename.'
 
-    ci_project_dir:
-      default: $CI_PROJECT_DIR
-      description: 'The absolute path to the project directory on the GitLab runner.'
-    ci_commit_tag:
-      default: $CI_COMMIT_TAG
-      description: 'The tag for this pipeline execution.'
-    gitlab_token:
-      default: $GITLAB_TOKEN
-      description: 'Personal access or CI/CD token used to authenticate GitLab API calls.'
+    ssh_private_key:
+      default: ''
+      description: 'SSH private key for SSH key-based auth.'
+
     gitlab_branch:
       default: main
-      description: 'The Git branch to target for updates or commits.'
-    gitlab_api_url:
-      default: $CI_API_V4_URL
-      description: 'The GitLab API endpoint (e.g., https://gitlab.example.com/api/v4).'
-    gitlab_project_id:
-      default: $CI_PROJECT_ID
-      description: 'The numeric ID of the GitLab project.'
+      description: 'Target Git branch for commits.'
+    gitlab_token:
+      default: ''
+      description: 'Token for authenticating GitLab API calls.'
+
+    windows_password:
+      default: ''
+      description: 'Password for non-domain Windows hosts.'
+
+    working_dir:
+      default: ''
+      description: 'The base path to assign during ansible execution.'
 
 ---
 
@@ -48,37 +43,46 @@ spec:
     name: cr.pcfae.com/prplanit/ansible:2.18.6	
     entrypoint: [""]
   variables:
-    PROJECT_DIR: "$[[ inputs.root_dir ]]"
-    PROJECT_FILE: "$[[ inputs.project_file ]]"
-    INVENTORY_FILE: "$[[ inputs.inventory_file ]]"
-    SSH_KEY: "$[[ inputs.remote_ssh ]]"
-    WINDOWS_ANSIBLE_PASSWORD: "$[[ inputs.remote_windows_pass ]]"
-    # Injected GitLab CI/CD context variables
-    CI_PROJECT_DIR: "$[[ inputs.ci_project_dir ]]"
-    CI_COMMIT_TAG: "$[[ inputs.ci_commit_tag ]]"
-    GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
+    ANSIBLE_HOST_KEY_CHECKING: "$[[ inputs.ansible_host_key_checking ]]"
+    ANSIBLE_INVENTORY: "$[[ inputs.ansible_inventory ]]"
+    ANSIBLE_PLAYBOOK: "$[[ inputs.ansible_playbook ]]"
     GITLAB_BRANCH: "$[[ inputs.gitlab_branch ]]"
-    CI_API_V4_URL: "$[[ inputs.gitlab_api_url ]]"
-    CI_PROJECT_ID: "$[[ inputs.gitlab_project_id ]]"
+    GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
+    SSH_PRIVATE_KEY: "$[[ inputs.ssh_private_key ]]"
+    WINDOWS_PASSWORD: "$[[ inputs.windows_password ]]"
+    WORKING_DIR: "$[[ inputs.working_dir ]]"
+    # Injected GitLab CI/CD context variables
+    CI_API_V4_URL: "${CI_API_V4_URL}"
+    CI_COMMIT_TAG: "${CI_COMMIT_TAG}"
+    CI_PROJECT_DIR: "${CI_PROJECT_DIR}"
+    CI_PROJECT_ID: "${CI_PROJECT_ID}"
   before_script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory..."
-    cd ${PROJECT_DIR} >/dev/null
+    cd ${CI_PROJECT_DIR}/ansible
     echo "---------------------------------------------------------------------------"
-    echo "Properly configuring the ssh key for the ansible environment..."
-    echo "${SSH_KEY}" > id_rsa && chmod 600 id_rsa
-    eval $(ssh-agent -s) >/dev/null
-    ssh-add id_rsa >/dev/null
-    echo "---------------------------------------------------------------------------"
-    echo "Setting additional environment variables..."
-    export ANSIBLE_HOST_KEY_CHECKING=false
+    echo "Preparing SSH key for Ansible..."
+    echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    mkdir -p ~/.ssh
+    touch ~/.ssh/config
+    touch ~/.ssh/known_hosts
+    chmod -R 400 ~/.ssh
+
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
-    ansible-playbook -i ${INVENTORY_FILE} ${PROJECT_FILE} -e ansible_windows_password=$WINDOWS_ANSIBLE_PASSWORD
+    ansible-playbook -i "${ANSIBLE_INVENTORY}" "${ANSIBLE_PLAYBOOK}" \
+      -e "ansible_host_key_checking=${ANSIBLE_HOST_KEY_CHECKING}" \
+      -e "ci_commit_tag=${CI_COMMIT_TAG}" \
+      -e "ci_project_dir=${CI_PROJECT_DIR}" \
+      -e "gitlab_api_url=${CI_API_V4_URL}" \
+      -e "gitlab_branch=${GITLAB_BRANCH}" \
+      -e "gitlab_project_id=${CI_PROJECT_ID}" \
+      -e "gitlab_token=${GITLAB_TOKEN}" \
+      -e "windows_password=${WINDOWS_PASSWORD}"
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
