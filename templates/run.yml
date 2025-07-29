@@ -52,14 +52,40 @@ spec:
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
   before_script: |
-    mkdir -p ~/.ssh
-    echo "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_rsa
-    chmod 600 ~/.ssh/id_rsa
-    chmod 700 ~/.ssh
+    # Start agent
     eval "$(ssh-agent -s)"
-    ssh-add ~/.ssh/id_rsa
-    ssh-add -l || echo "No keys loaded!"
-    echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
+
+    # Setup .ssh directory
+    mkdir -p ~/.ssh
+    chmod 700 ~/.ssh
+
+    # Write the SSH private key to file and secure it
+    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    chmod 400 ~/.ssh/id_rsa
+
+    # Optional: Create SSH_ASKPASS script to handle passphrase prompts
+    if [ -n "$SSH_PASSPHRASE" ]; then
+      echo 'echo "$SSH_PASSPHRASE"' > ~/.ssh/tmp_askpass
+      chmod 700 ~/.ssh/tmp_askpass
+      echo "🧪 SSH passphrase handling enabled"
+      DISPLAY=none SSH_ASKPASS=~/.ssh/tmp_askpass ssh-add ~/.ssh/id_rsa
+    else
+      ssh-add ~/.ssh/id_rsa
+    fi
+    # Validate key was added successfully
+    if ssh-add -l | grep -q "$(ssh-keygen -lf ~/.ssh/id_rsa | awk '{print $2}')" ; then
+      echo "✅ SSH key successfully loaded"
+    else
+      echo "❌ SSH key not loaded or incorrect"
+      echo "🔍 Loaded keys:"
+      ssh-add -l || echo "No keys loaded!"
+      echo "🧵 First few lines of ~/.ssh/id_rsa:"
+      head -n 5 ~/.ssh/id_rsa
+      exit 1
+    fi
+    # Optional: Set known_hosts if you connect to GitLab or any host
+    # ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
+    # chmod 644 ~/.ssh/known_hosts
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
