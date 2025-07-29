@@ -17,18 +17,18 @@ deploy:
   needs: [sync-fs]
   component: $CI_SERVER_FQDN/components/ansible/run@~latest
   inputs:
-    project_file: "ansible/playbooks/deploy.yaml"
-    ssh_private_key: $SSH_PRIVATE_KEY
-    remote_windows_pass: $ANSIBLE_WINDOWS_PASSWORD
     ansible_dir: "$CI_PROJECT_DIR/ansible"
-    inventory_file: "$CI_PROJECT_DIR/ansible/inventory"
+    ansible_inventory: "$CI_PROJECT_DIR/ansible/inventory"
+    ansible_playbook: "ansible/playbooks/deploy.yaml"
+    ssh_private_key: $SSH_PRIVATE_KEY
+    windows_password: $ANSIBLE_WINDOWS_PASSWORD
 
-    ci_project_dir: "$CI_PROJECT_DIR"
     ci_commit_tag: "$CI_COMMIT_TAG"
-    gitlab_token: "$GITLAB_TOKEN"
-    gitlab_branch: "main"
+    ci_project_dir: "$CI_PROJECT_DIR"
     gitlab_api_url: "$CI_API_V4_URL"
+    gitlab_branch: "main"
     gitlab_project_id: "$CI_PROJECT_ID"
+    gitlab_token: "$GITLAB_TOKEN"
 ```
 # ⚙️ Inputs
 
