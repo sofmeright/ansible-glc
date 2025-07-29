@@ -64,7 +64,7 @@ spec:
       # fi
     echo "---------------------------------------------------------------------------"
     echo "Properly configuring the ssh key for the ansible environment..."
-    echo "${SSH_KEY}" > id_rsa && chmod 600 id_rsa
+    echo "${SSH_PRIVATE_KEY}" > id_rsa && chmod 600 id_rsa
     eval $(ssh-agent -s) >/dev/null
     ssh-add id_rsa >/dev/null
 
