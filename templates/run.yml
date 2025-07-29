@@ -52,34 +52,26 @@ spec:
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
   before_script: |
-    echo "---------------------------------------------------------------------------"
-    echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
-    echo "---------------------------------------------------------------------------"
-    echo "Entering the Ansible root directory..."
-    echo "WORKING_DIR is: ${WORKING_DIR}"
-    test -d "${WORKING_DIR}" || { echo "Directory ${WORKING_DIR} not found"; exit 1; }
-    cd "${WORKING_DIR}"
-    echo "---------------------------------------------------------------------------"
-    echo "Install ssh-agent if not already installed, it is required by Docker."
-    ## (change apt-get to yum if you use an RPM-based image)
-    echo "Installing the ssh-agent, openssh-client, and rsync..."
-    command -v ssh-agent >/dev/null || ( apt-get update -y >/dev/null && apt-get install openssh-client rsync -y >/dev/null )
-    echo "---------------------------------------------------------------------------"
-    echo "Starting ssh-agent..." # (inside the build environment)
-    eval $(ssh-agent -s) >/dev/null
-    echo "---------------------------------------------------------------------------"
-    ## Give the right permissions, otherwise ssh-add will refuse to add files
-    ## Add the SSH key stored in SSH_PRIVATE_KEY file type CI/CD variable to the agent store
-    echo "Loading SSH_PRIVATE_KEY from Gitlab CI/CD Variables into the agent store..."
-    chmod 400 "$SSH_PRIVATE_KEY"  >/dev/null
-    ssh-add   "$SSH_PRIVATE_KEY"  >/dev/null
-    echo "---------------------------------------------------------------------------"
-    echo "Creating SSH directory & confirming the private key permissions are valid..."
-    mkdir -p  ~/.ssh          >/dev/null
-    chmod 700 ~/.ssh          >/dev/null
-    touch ~/.ssh/known_hosts  >/dev/null
-    echo "${SSH_PRIVATE_KEY}" > ~/.ssh/id_rsa
-    chmod 0400 ~/.ssh/id_rsa  >/dev/null
+    # Set up custom SSH dir
+    mkdir -p ./tmp_ssh
+    chmod 700 ./tmp_ssh
+
+    # Write the SSH private key from GitLab CI/CD variable
+    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ./tmp_ssh/id_rsa
+    chmod 400 ./tmp_ssh/id_rsa
+
+    # Generate SSH config to use the custom key and disable strict host checking
+    cat <<EOF > ./tmp_ssh/config
+    Host *
+      IdentityFile $(pwd)/tmp_ssh/id_rsa
+      StrictHostKeyChecking no
+      UserKnownHostsFile=/dev/null
+    EOF
+    chmod 600 ./tmp_ssh/config
+
+    # Export SSH configuration for Git and Ansible to use
+    export GIT_SSH_COMMAND="ssh -F $(pwd)/tmp_ssh/config"
+    export ANSIBLE_SSH_ARGS="-F $(pwd)/tmp_ssh/config"
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
