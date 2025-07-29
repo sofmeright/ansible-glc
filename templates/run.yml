@@ -6,16 +6,17 @@ spec:
     stage:
       default: ansible
 
-    inventory_file:
+    ansible_inventory:
       default: ${CI_PROJECT_DIR}/ansible/inventory
       description: 'Ansible inventory file with host targets.'
-    project_file:
+    ansible_playbook:
       description: 'Ansible playbook filename.'
-    ssh_private_key:
-      description: 'SSH private key for SSH key-based auth.'
     ansible_dir:
       default: ${CI_PROJECT_DIR}/ansible
       description: 'Directory containing Ansible playbooks and configs.'
+
+    ssh_private_key:
+      description: 'SSH private key for SSH key-based auth.'
 
     ci_project_dir:
       default: $CI_PROJECT_DIR
@@ -27,12 +28,12 @@ spec:
     gitlab_token:
       default: $GITLAB_TOKEN
       description: 'Token for authenticating GitLab API calls.'
-    gitlab_branch:
-      default: main
-      description: 'Target Git branch for commits.'
     gitlab_api_url:
       default: $CI_API_V4_URL
       description: 'GitLab API endpoint URL.'
+    gitlab_branch:
+      default: main
+      description: 'Target Git branch for commits.'
     gitlab_project_id:
       default: $CI_PROJECT_ID
       description: 'Numeric GitLab project ID.'
@@ -49,17 +50,17 @@ spec:
     entrypoint: [""]
   variables:
     ANSIBLE_DIR: "$[[ inputs.ansible_dir ]]"
-    ANSIBLE_PLAYBOOK: "$[[ inputs.project_file ]]"
-    ANSIBLE_INVENTORY: "$[[ inputs.inventory_file ]]"
+    ANSIBLE_PLAYBOOK: "$[[ inputs.ansible_playbook ]]"
+    ANSIBLE_INVENTORY: "$[[ inputs.ansible_inventory ]]"
     SSH_PRIVATE_KEY: "$[[ inputs.ssh_private_key ]]"
-    WINDOWS_ANSIBLE_PASSWORD: "$[[ inputs.remote_windows_pass ]]"
     # Injected GitLab CI/CD context variables
-    CI_PROJECT_DIR: "$[[ inputs.ci_project_dir ]]"
-    CI_COMMIT_TAG: "$[[ inputs.ci_commit_tag ]]"
-    GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
-    GITLAB_BRANCH: "$[[ inputs.gitlab_branch ]]"
     CI_API_V4_URL: "$[[ inputs.gitlab_api_url ]]"
+    CI_COMMIT_TAG: "$[[ inputs.ci_commit_tag ]]"
+    CI_PROJECT_DIR: "$[[ inputs.ci_project_dir ]]"
     CI_PROJECT_ID: "$[[ inputs.gitlab_project_id ]]"
+    GITLAB_BRANCH: "$[[ inputs.gitlab_branch ]]"
+    GITLAB_TOKEN: "$[[ inputs.gitlab_token ]]"
+    WINDOWS_ANSIBLE_PASSWORD: "$[[ inputs.remote_windows_pass ]]"
   before_script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - prepare - Preparing $CI_JOB_IMAGE to execute Ansible playbooks & tasks"
