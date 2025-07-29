@@ -65,8 +65,11 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo "Preparing SSH key for Ansible..."
     mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa && chmod 600 ~/.ssh/id_rsa
-    eval $(ssh-agent -s)
+
+    echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    chmod 600 ~/.ssh/id_rsa
+
+    eval "$(ssh-agent -s)"
     ssh-add ~/.ssh/id_rsa
 
   script: |
