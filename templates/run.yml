@@ -55,19 +55,9 @@ spec:
   before_script:
     - eval "$(ssh-agent -s)"
     - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - cat "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
     - chmod 400 ~/.ssh/id_rsa
-    - head -n 5 ~/.ssh/id_rsa
-    - file ~/.ssh/id_rsa
-    - ssh-keygen -y -f ~/.ssh/id_rsa >/dev/null || { echo "❌ SSH key invalid"; exit 1; }
     - ssh-add ~/.ssh/id_rsa
-    - ssh-keyscan your-host.com >> ~/.ssh/known_hosts
-      # Optional: test the key
-      #echo "🔑 Testing SSH key..."
-      #ssh -F ./tmp_ssh/config -T git@yourserver.com || echo "⚠️ SSH key test failed or host not reachable (continuing)"
-      # Optional: Set known_hosts if you connect to GitLab or any host
-      # ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
-      # chmod 644 ~/.ssh/known_hosts
   script: |
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
