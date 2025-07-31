@@ -40,7 +40,7 @@ spec:
 '$[[ inputs.as ]]':
   stage: '$[[ inputs.stage ]]'
   image:
-    name: cr.pcfae.com/prplanit/ansible:2.18.6
+    name: prplanit/ansible-oci:latest
     entrypoint: [""]
   variables:
     ANSIBLE_HOST_KEY_CHECKING: $[[ inputs.ansible_host_key_checking ]]
