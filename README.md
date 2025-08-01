@@ -40,14 +40,14 @@ deploy:
 
 | Name | Required | Default | Description |
 |------|----------|---------|-------------|
-| ansible_host_key_checking | false |  | Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.) |
-| ansible_inventory | false | ansible/inventory | Ansible inventory file with host targets. |
-| ansible_playbook | true |  | Ansible playbook filename. |
-| sops_age_key_b64 | false |  | A Base64-encoded Age key for SOPS. |
-| sops_age_key_path | false |  | Path to a Age key secret file for SOPS. |
-| ssh_private_key | false |  | SSH private key for SSH key-based auth. |
-| windows_password | false |  | Password for non-domain Windows hosts. |
-| working_dir | false |  | The base path to assign during ansible execution. |
+| ansible_host_key_checking | 🚫 |  | Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.) |
+| ansible_inventory | 🚫 | ansible/inventory | Ansible inventory file with host targets. |
+| ansible_playbook | ✅ |  | Ansible playbook filename. |
+| sops_age_key_b64 | 🚫 |  | A Base64-encoded Age key for SOPS. |
+| sops_age_key_path | 🚫 |  | Path to a Age key secret file for SOPS. |
+| ssh_private_key | 🚫 |  | SSH private key for SSH key-based auth. |
+| windows_password | 🚫 |  | Password for non-domain Windows hosts. |
+| working_dir | 🚫 |  | The base path to assign during ansible execution. |
 
 ### Gitlab Job Config
 
@@ -55,11 +55,11 @@ Inputs that configure GitLab Job behavior
 
 | Name | Required | Default | Description |
 |------|----------|---------|-------------|
-| as | false | run-ansible | Job name alias used in the pipeline graph. |
-| artifacts | false | [] | Optional array of paths to preserve as CI/CD artifacts. |
-| gitlab_branch | false | main | Target Git branch for commits. |
-| gitlab_token | false |  | Token for authenticating GitLab API calls. |
-| stage | false | ansible | The pipeline stage this job will run in. |
+| as | 🚫 | run-ansible | Job name alias used in the pipeline graph. |
+| artifacts | 🚫 | [] | Optional array of paths to preserve as CI/CD artifacts. |
+| gitlab_branch | 🚫 | main | Target Git branch for commits. |
+| gitlab_token | 🚫 |  | Token for authenticating GitLab API calls. |
+| stage | 🚫 | ansible | The pipeline stage this job will run in. |
 
 <!-- END_C_INPUTS_MAP -->
 
