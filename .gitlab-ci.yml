@@ -157,7 +157,7 @@ generate_readme_component_inputs:
   script:
     - mkdir -p artifacts
 
-    # Extract raw inputs and convert to JSON for jq usage
+    # Extract inputs YAML block
     - yq '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
     - yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs.json
 
@@ -165,19 +165,19 @@ generate_readme_component_inputs:
     - cat artifacts/_inputs_raw.yaml
     - echo "--- END RAW INPUT BLOCK ---"
 
-    # Extract grouping metadata using yq
+    # Parse group metadata and input keys safely as TSV
     - |
-      yq eval '
-        with_entries(
-          select(.value._input_group_name) |
-          .key as $k |
-          "\(.value._input_group_name)||\(.value._input_group_desc // "")||\($k)"
-        )
-      ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
+      yq eval -o=tsv '
+          to_entries
+          | map(select(.value._input_group_name))
+          | map([.value._input_group_name, (.value._input_group_desc // ""), .key])
+          | .[]
+          | @tsv
+        ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.tsv
 
-    - echo "--- PARSED GROUPS ---"
-    - cat artifacts/parsed_groups.txt
-    - echo "--- END PARSED GROUPS ---"
+    - echo "--- PARSED GROUPS TSV ---"
+    - cat artifacts/parsed_groups.tsv
+    - echo "--- END PARSED GROUPS TSV ---"
 
     # Generate Markdown input table
     - |
@@ -186,7 +186,7 @@ generate_readme_component_inputs:
       echo "" > "$OUTPUT_MD_FILE"
 
       current_group=""
-      while IFS='|' read -r group desc key; do
+      while IFS=$'\t' read -r group desc key; do
         group=$(echo "$group" | xargs)
         desc=$(echo "$desc" | xargs)
         key=$(echo "$key" | xargs)
@@ -202,21 +202,25 @@ generate_readme_component_inputs:
 
         required=$(jq -r --arg key "$key" '.[$key].required // false' "$INPUTS_JSON_FILE")
         default=$(jq -r --arg key "$key" '.[$key].default // ""' "$INPUTS_JSON_FILE")
-        description=$(jq -r --arg key "$key" '.[$key].description // ""' "$INPUTS_JSON_FILE")
+        desc=$(jq -r --arg key "$key" '.[$key].description // ""' "$INPUTS_JSON_FILE")
 
         required_icon="🚫"
         [ "$required" = "true" ] && required_icon="✅"
-        [ -z "$default" ] || [ "$default" = "null" ] && default="None"
+        if [ -z "$default" ] || [ "$default" = "null" ]; then
+          default="None"
+        fi
 
-        description=$(echo "$description" | sed 's/|/\\|/g')
-        echo "| $key | $required_icon | $default | $description |" >> "$OUTPUT_MD_FILE"
-      done < artifacts/parsed_groups.txt
+        # Escape pipe characters in description for Markdown table
+        desc=$(echo "$desc" | sed 's/|/\\|/g')
+
+        echo "| $key | $required_icon | $default | $desc |" >> "$OUTPUT_MD_FILE"
+      done < artifacts/parsed_groups.tsv
 
     - echo "--- Generated Markdown ---"
     - cat artifacts/component_inputs.md
     - echo "--- End of Markdown ---"
 
-    # Inject Markdown into README.md between custom tags
+    # Inject into README between custom tags
     - |
       START_TAG="<!-- START_C_INPUTS_MAP -->"
       END_TAG="<!-- END_C_INPUTS_MAP -->"
@@ -229,19 +233,20 @@ generate_readme_component_inputs:
         !inblock { print }
       ' "$README_FILE" > updated_readme.md
 
-    # Upload README back to GitLab using the API
+    # Upload the updated README
     - |
       CONTENT_BASE64=$(base64 -w 0 updated_readme.md)
       ENCODED_FILE_PATH=$(printf '%s' "$TARGET_FILE_PATH" | jq -s -R -r @uri)
       curl --request PUT --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-        --header "Content-Type: application/json" \
-        --data "{
-          \"branch\": \"$BRANCH_NAME\",
-          \"content\": \"$CONTENT_BASE64\",
-          \"commit_message\": \"Update component input map for $CI_COMMIT_TAG\",
-          \"encoding\": \"base64\"
-        }" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
+          --header "Content-Type: application/json" \
+          --data "{
+            \"branch\": \"$BRANCH_NAME\",
+            \"content\": \"$CONTENT_BASE64\",
+            \"commit_message\": \"Update component input map for $CI_COMMIT_TAG\",
+            \"encoding\": \"base64\"
+          }" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
+
   artifacts:
     paths:
       - artifacts/component_inputs.md
