@@ -61,17 +61,7 @@ Inputs that configure GitLab Job behavior
 
 <!-- END_C_INPUTS_MAP -->
 
-### Primary Inputs
-
-| Name                  | Required | Default                               | Description                                                       |
-| --------------------- | -------- | ------------------------------------- | ----------------------------------------------------------------- |
-| `ansible_dir`         | 🚫       | `${CI_PROJECT_DIR}/ansible`           | Root folder of your Ansible project.                              |
-| `ansible_inventory`   | 🚫       | `${CI_PROJECT_DIR}/ansible/inventory` | Inventory file to use.                                            |
-| `ansible_playbook`    | ✅        | *None*                                | Path to the Ansible playbook to run.                              |
-| `ssh_private_key`     | ✅        | *None*                                | SSH private key to access remote hosts.                           |
-| `windows_password`    | 🚫       | `""`                                  | Password used for Ansible to connect to non-domain Windows hosts. |
-
-### GitLab Context Inputs
+### GitLab CI/CD variables
 
 These allow for easy API interaction and Git-aware deployments.
 
