@@ -35,7 +35,11 @@ deploy:
 
 <!-- START_C_INPUTS_MAP -->
 
-|  | 🚫 | None |  |
+### Ungrouped
+| Name | Required | Default | Description |
+|------|----------|---------|-------------|
+| ||spec | 🚫 | None |  |
+| ||'$[[ | 🚫 | None |  |
 <!-- END_C_INPUTS_MAP -->
 
 ### Primary Inputs
