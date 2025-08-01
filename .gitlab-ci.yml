@@ -169,30 +169,21 @@ generate_readme_component_inputs:
     - echo "$GROUPS_RAW" > artifacts/_inputs_raw.yaml
     - yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs.json
 
-    # Parse group tags and associate input keys
+    # Grep the entire file for input group markers and collect the lines that follow
     - |
-      echo "$GROUPS_RAW" | awk '
-      BEGIN {
-        group_name = "Ungrouped Inputs"
-        group_desc = ""
-      }
-      /^# <!-- c_input_group_name="?([^"]*)"? -->/ {
-        match($0, /c_input_group_name="?([^"]*)"?/, arr)
-        group_name = arr[1]
-        group_desc = ""
-        next
-      }
-      /^# <!-- c_input_group_desc="?([^"]*)"? -->/ {
-        match($0, /c_input_group_desc="?([^"]*)"?/, arr)
-        group_desc = arr[1]
-        next
-      }
-      /^[a-zA-Z0-9_]+:/ {
-        input_key = $1
-        gsub(":", "", input_key)
-        print group_name "|" group_desc "|" input_key
-      }
-      ' > artifacts/parsed_groups.txt
+      GROUP_COMMENTS=$(awk '
+          /\# <!-- c_input_group_name=/ {
+            match($0, /c_input_group_name="([^"]+)"/, name)
+            match($0, /c_input_group_desc="([^"]*)"/, desc)
+            getline
+            if ($1 !~ /^#/) {
+              split($1, parts, ":")
+              input_name = parts[1]
+              printf "%s||%s||%s\n", (name[1] ? name[1] : "Ungrouped"), input_name, (desc[1] ? desc[1] : "")
+            }
+          }
+        ' "$COMPONENT_SPEC_FILE")
+      echo "$GROUP_COMMENTS" > artifacts/parsed_groups.txt
 
     # Debug:
     - echo "--- PARSED GROUPS ---"
