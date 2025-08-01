@@ -7,7 +7,7 @@ OUTPUT_MD_FILE="$2"
 mkdir -p "$(dirname "$OUTPUT_MD_FILE")"
 
 # Step 1: Extract inputs as clean JSON
-yq eval -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > inputs.json
+yq eval -o=json '.' artifacts/_inputs_raw.yaml > inputs.json
 
 # Step 2: Use jq to group by _input_group_name and generate markdown
 jq -r '
