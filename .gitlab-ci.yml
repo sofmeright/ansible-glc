@@ -165,32 +165,8 @@ generate_readme_component_inputs:
     - cat artifacts/_inputs_raw.yaml
     - echo "--- END RAW INPUT BLOCK ---"
 
-    # Parse group metadata and input keys safely as TSV
-    - |
-      bash -c '
-        yq eval "
-          to_entries
-          | map({
-              key: .key,
-              group: .value._input_group_name,
-              group_desc: (.value._input_group_desc // \"\"),
-              required: (has(.value.default) | not),
-              default: (.value.default // \"\"),
-              description: (.value.description // \"\")
-            })
-          | group_by(.group)
-          | .[] as \$group_block
-          | (
-              \"### \(\$group_block[0].group // \\\"Ungrouped\\\")\n\n\(\$group_block[0].group_desc)\n\n\" +
-              \"| Name | Required | Default | Description |\n\" +
-              \"|------|----------|---------|-------------|\n\" +
-              (
-                \$group_block
-                | map(\"| \(.key) | \(.required) | \(.default | @json) | \(.description) |\")
-                | join(\"\n\")
-              ) + \"\n\"
-            )
-        " artifacts/_inputs_raw.yaml > artifacts/component_inputs.md
+    # Run script to generate component-inputs syntax infos.
+    - ./scripts/component-inputs-syntax.sh artifacts/_inputs_raw.yaml artifacts/component_inputs.md
 
     - echo "--- Generated Markdown ---"
     - cat artifacts/component_inputs.md
