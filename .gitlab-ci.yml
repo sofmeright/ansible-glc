@@ -177,24 +177,26 @@ generate_readme_component_inputs:
             current_desc = "";
           }
 
-          /^ *# *@group:/ {
+          /^[[:space:]]*# *@group:/ {
             match($0, /@group:[[:space:]]*(.+)/, name)
             if (name[1]) current_group = name[1]
+            next
           }
 
-          /^ *# *@desc:/ {
+          /^[[:space:]]*# *@desc:/ {
             match($0, /@desc:[[:space:]]*(.*)/, desc)
-            if (desc[1]) current_desc = desc[1]
+            current_desc = desc[1]
+            next
           }
 
           /^[[:space:]]+[a-zA-Z0-9_]+:/ {
             match($0, /^[[:space:]]+([a-zA-Z0-9_]+):/, m)
             if (m[1]) {
               print current_group "||" current_desc "||" m[1]
-              current_desc = ""  # reset desc
+              current_desc = ""
             }
           }
-      ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
+        ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
 
     # Debug:
     - echo "--- PARSED GROUPS ---"
