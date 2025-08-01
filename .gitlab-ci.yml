@@ -135,3 +135,116 @@ update-release-badge:
     paths:
       - assets/badge-release-status.svg
     expire_in: 1 hour
+
+generate_readme_component_inputs:
+  image: alpine:3.22.1
+  only:
+    - tags
+  stage: release
+  variables:
+    COMPONENT_SPEC_FILE: component.yaml   # adjust path to your spec file
+    OUTPUT_MD_FILE: artifacts/component_inputs.md
+  script: |
+    apk add --no-cache curl jq bash coreutils
+    # Step 1: Read the component spec raw text for group markers
+    GROUPS_RAW=$(sed -n '/spec:/,/^[^ ]/p' "$COMPONENT_SPEC_FILE" | sed -n '/inputs:/,/^[^ ]/p' | sed '1d;$d')
+
+    # We'll parse the spec.inputs keys and values with yq:
+    INPUTS_JSON=$(yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE")
+
+    # Step 2: parse groups and assign inputs to groups
+    # - GROUPS_RAW lines example:
+    # # <!-- c_input_group_name="Primary Inputs" -->
+    # # <!-- c_input_group_desc="" -->
+    # artifacts:
+    #   default: []
+    #   description: 'Optional array of paths to preserve as CI/CD artifacts.'
+    # ...
+
+    # We'll do a simple state machine with awk:
+    echo "$GROUPS_RAW" | awk '
+    BEGIN {
+      group_name = "Ungrouped Inputs"
+      group_desc = ""
+      in_input = 0
+    }
+    /^# <!-- c_input_group_name="?([^"]*)"? -->/ {
+      if (in_input) print "<<<END_GROUP>>>" group_name "|" group_desc
+      match($0, /c_input_group_name="?([^"]*)"?/, arr)
+      group_name = arr[1]
+      group_desc = ""
+      in_input = 1
+      next
+    }
+    /^# <!-- c_input_group_desc="?([^"]*)"? -->/ {
+      match($0, /c_input_group_desc="?([^"]*)"?/, arr)
+      group_desc = arr[1]
+      next
+    }
+    /^[a-zA-Z0-9_]+:/ {
+      # input key line, output "group|input_key"
+      split($0, parts, ":")
+      input_key = parts[1]
+      print group_name "|" group_desc "|" input_key
+    }
+    END {
+      if (in_input) print "<<<END_GROUP>>>" group_name "|" group_desc
+    }
+    ' > parsed_groups.txt
+
+    # Step 3: read inputs from JSON and create markdown rows
+    # Format: group_name|group_desc|input_key per line in parsed_groups.txt
+
+    # Prepare markdown output file header empty
+    echo "" > "$OUTPUT_MD_FILE"
+
+    # Track groups
+    declare -A group_seen
+    current_group=""
+    while IFS='|' read -r groupname groupdesc inputkey; do
+      if [[ "$groupname" == <<<END_GROUP>>>* ]]; then
+        # end of group marker
+        current_group=""
+        continue
+      fi
+      if [[ "$groupname" != "$current_group" ]]; then
+        # new group header
+        if [[ -n "$current_group" ]]; then
+          # close previous table with a newline
+          echo "" >> "$OUTPUT_MD_FILE"
+        fi
+        current_group="$groupname"
+        echo "### $groupname" >> "$OUTPUT_MD_FILE"
+        if [[ -n "$groupdesc" ]]; then
+          echo "" >> "$OUTPUT_MD_FILE"
+          echo "_Description: $groupdesc_" >> "$OUTPUT_MD_FILE"
+          echo "" >> "$OUTPUT_MD_FILE"
+        fi
+        echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
+        echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
+      fi
+
+      # Fetch properties from JSON:
+      required=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].required // false')
+      default_val=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].default // ""')
+      description=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].description // ""')
+
+      # Format required as emoji
+      if [[ "$required" == "true" ]]; then
+        required_emoji="✅"
+      else
+        required_emoji="🚫"
+      fi
+
+      # Normalize default val display
+      if [[ -z "$default_val" || "$default_val" == "null" ]]; then
+        default_val="None"
+      fi
+
+      # Escape | in description
+      description=${description//|/\\|}
+
+      echo "| $inputkey | $required_emoji | $default_val | $description |" >> "$OUTPUT_MD_FILE"
+    done < parsed_groups.txt
+
+    echo "✅ Component inputs markdown generated at $OUTPUT_MD_FILE"
