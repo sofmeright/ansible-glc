@@ -155,32 +155,26 @@ generate_readme_component_inputs:
     - curl -Ls "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o /usr/bin/yq
     - chmod +x /usr/bin/yq
   script:
-    # Ensure artifact dir exists
-    - mkdir -p "$(dirname "$OUTPUT_MD_FILE")"
+    - mkdir -p artifacts
 
-    # Extract block containing inline group comments
+    # Extract spec.inputs block for inline group tag parsing
+    - GROUPS_RAW=$(sed -n '/spec:/,/^[^ ]/p' "$COMPONENT_SPEC_FILE" | sed -n '/inputs:/,/^[^ ]/p' | sed '1d;$d')
+
+    # Convert YAML to JSON
+    - echo "$GROUPS_RAW" > artifacts/_inputs_raw.yaml
+    - yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs.json
+
+    # Parse group tags and associate input keys
     - |
-      GROUPS_RAW=$(sed -n '/spec:/,/^[^ ]/p' "$COMPONENT_SPEC_FILE" | sed -n '/inputs:/,/^[^ ]/p' | sed '1d;$d')
-      echo "$GROUPS_RAW" > artifacts/_inputs_raw.txt
-
-    # Get input definitions in JSON
-    - INPUTS_JSON=$(yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE")
-    - echo "$INPUTS_JSON" > artifacts/_inputs.json
-
-    # Parse group tags and input keys
-    - |
-      awk '
+      echo "$GROUPS_RAW" | awk '
       BEGIN {
         group_name = "Ungrouped Inputs"
         group_desc = ""
-        in_group = 0
       }
       /^# <!-- c_input_group_name="?([^"]*)"? -->/ {
-        if (in_group) print "<<<END_GROUP>>>" group_name "|" group_desc
         match($0, /c_input_group_name="?([^"]*)"?/, arr)
         group_name = arr[1]
         group_desc = ""
-        in_group = 1
         next
       }
       /^# <!-- c_input_group_desc="?([^"]*)"? -->/ {
@@ -188,67 +182,65 @@ generate_readme_component_inputs:
         group_desc = arr[1]
         next
       }
-      /^[ ]*[a-zA-Z0-9_]+:/ {
-        match($0, /^([a-zA-Z0-9_]+):/, arr)
-        input_key = arr[1]
+      /^[a-zA-Z0-9_]+:/ {
+        input_key = $1
+        gsub(":", "", input_key)
         print group_name "|" group_desc "|" input_key
       }
-      END {
-        if (in_group) print "<<<END_GROUP>>>" group_name "|" group_desc
-      }
-      ' artifacts/_inputs_raw.txt > artifacts/_parsed_groups.txt
+      ' > artifacts/parsed_groups.txt
 
-    # Generate Markdown table
+    # Generate markdown file from parsed input groups
     - |
-      bash <<'EOF'
-      set -e
-      INPUTS_JSON=$(cat artifacts/_inputs.json)
-      OUTPUT_MD_FILE="artifacts/component_inputs.md"
-      > "$OUTPUT_MD_FILE"
+      OUTPUT_MD_FILE=artifacts/component_inputs.md
+      INPUTS_JSON_FILE=artifacts/_inputs.json
+      echo "" > "$OUTPUT_MD_FILE"
 
-      current_group=""
       while IFS='|' read -r groupname groupdesc inputkey; do
-        if [[ "$groupname" == <<<END_GROUP>>>* ]]; then
-          current_group=""
-          continue
-        fi
-
-        if [[ "$groupname" != "$current_group" ]]; then
-          [[ -n "$current_group" ]] && echo "" >> "$OUTPUT_MD_FILE"
+        if [ "$groupname" != "$current_group" ]; then
+          if [ -n "$current_group" ]; then
+            echo "" >> "$OUTPUT_MD_FILE"
+          fi
           current_group="$groupname"
           echo "### $groupname" >> "$OUTPUT_MD_FILE"
-          [[ -n "$groupdesc" ]] && echo -e "\n_Description: $groupdesc_\n" >> "$OUTPUT_MD_FILE"
+          if [ -n "$groupdesc" ]; then
+            echo "_Description: $groupdesc_" >> "$OUTPUT_MD_FILE"
+          fi
           echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
           echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
         fi
 
-        required=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].required // false')
-        default_val=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].default // ""')
-        description=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].description // ""')
+        required=$(jq -r --arg key "$inputkey" '.[$key].required // false' "$INPUTS_JSON_FILE")
+        default_val=$(jq -r --arg key "$inputkey" '.[$key].default // ""' "$INPUTS_JSON_FILE")
+        description=$(jq -r --arg key "$inputkey" '.[$key].description // ""' "$INPUTS_JSON_FILE")
 
-        [[ "$required" == "true" ]] && required_emoji="✅" || required_emoji="🚫"
-        [[ -z "$default_val" || "$default_val" == "null" ]] && default_val="None"
+        if [ "$required" = "true" ]; then
+          required="✅"
+        else
+          required="🚫"
+        fi
+        if [ -z "$default_val" ] || [ "$default_val" = "null" ]; then
+          default_val="None"
+        fi
+        description_escaped=$(echo "$description" | sed 's/|/\\|/g')
 
-        description=${description//|/\\|}
-        echo "| $inputkey | $required_emoji | $default_val | $description |" >> "$OUTPUT_MD_FILE"
-      done < artifacts/_parsed_groups.txt
-      EOF
+        echo "| $inputkey | $required | $default_val | $description_escaped |" >> "$OUTPUT_MD_FILE"
+      done < artifacts/parsed_groups.txt
 
-    # Inject markdown into README
+    # Inject generated table into README
     - |
-      echo "Injecting component inputs into README.md..."
+      echo "Injecting into README.md..."
       START_TAG="<!-- START_C_INPUTS_MAP -->"
       END_TAG="<!-- END_C_INPUTS_MAP -->"
-      awk -v start="$START_TAG" -v end="$END_TAG" -v newcontent="$(cat "$OUTPUT_MD_FILE")" '
+      awk -v start="$START_TAG" -v end="$END_TAG" -v content="$(cat artifacts/component_inputs.md)" '
         BEGIN { inblock=0 }
-        $0 ~ start { print; print newcontent; inblock=1; next }
+        $0 ~ start { print; print content; inblock=1; next }
         $0 ~ end { inblock=0 }
         !inblock { print }
       ' "$README_FILE" > updated_readme.md
 
-    # Upload changes to GitLab
+    # Commit updated README to GitLab
     - |
-      echo "Uploading README.md to GitLab..."
+      echo "Uploading README.md update to GitLab..."
       CONTENT_BASE64=$(base64 -w 0 updated_readme.md)
       ENCODED_FILE_PATH=$(printf '%s' "$TARGET_FILE_PATH" | jq -s -R -r @uri)
       curl --request PUT --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
@@ -260,7 +252,6 @@ generate_readme_component_inputs:
           \"encoding\": \"base64\"
         }" \
         "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
-
   artifacts:
     paths:
       - artifacts/component_inputs.md
