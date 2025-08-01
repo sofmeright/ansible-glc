@@ -167,7 +167,11 @@ generate_readme_component_inputs:
 
     # Convert YAML to JSON
     - awk '/^[[:space:]]*inputs:/ {flag=1; next} /^[^[:space:]]/ {flag=0} flag' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
-
+    
+    - echo "--- RAW INPUT BLOCK ---"
+    - cat artifacts/_inputs_raw.yaml
+    - echo "--- END RAW INPUT BLOCK ---"
+    
     # Extract input metadata from YAML with inline group tags
     - |
       INPUTS_JSON_FILE="artifacts/_inputs.json"
@@ -191,11 +195,11 @@ generate_readme_component_inputs:
             if (desc[1]) current_desc = desc[1]
           }
 
-          /^[ ]{4}[a-zA-Z_]+:/ {
-            match($0, /^[ ]{4}([a-zA-Z_]+):/, m)
+          /^[[:space:]]+[a-zA-Z0-9_]+:/ {
+            match($0, /^[[:space:]]+([a-zA-Z0-9_]+):/, m)
             if (m[1]) {
               print current_group "||" current_desc "||" m[1]
-              current_desc = ""  # reset only desc
+              current_desc = ""  # reset desc
             }
           }
       ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
