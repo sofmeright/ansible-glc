@@ -43,6 +43,8 @@ deploy:
 | ansible_host_key_checking | false |  | Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.) |
 | ansible_inventory | false | ansible/inventory | Ansible inventory file with host targets. |
 | ansible_playbook | true |  | Ansible playbook filename. |
+| sops_age_key_b64 | false |  | A Base64-encoded Age key for SOPS. |
+| sops_age_key_path | false |  | Path to a Age key secret file for SOPS. |
 | ssh_private_key | false |  | SSH private key for SSH key-based auth. |
 | windows_password | false |  | Password for non-domain Windows hosts. |
 | working_dir | false |  | The base path to assign during ansible execution. |
