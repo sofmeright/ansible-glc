@@ -170,7 +170,11 @@ generate_readme_component_inputs:
       yq eval -o=tsv '
           to_entries
           | map(select(.value._input_group_name))
-          | map([.value._input_group_name, (.value._input_group_desc // ""), .key])
+          | map([
+              .value._input_group_name,
+              (.value._input_group_desc // "" | tostring),
+              .key
+            ])
           | .[]
           | @tsv
         ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.tsv
