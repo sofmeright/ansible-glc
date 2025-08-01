@@ -157,119 +157,105 @@ generate_readme_component_inputs:
   script:
     - mkdir -p artifacts
 
-    # Extract spec.inputs block for inline group tag parsing
+    # Extract raw inputs block with inline comments
     - yq '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
-    
+    - yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs.json
+
     - echo "--- RAW INPUT BLOCK ---"
     - cat artifacts/_inputs_raw.yaml
     - echo "--- END RAW INPUT BLOCK ---"
 
-    # Extract input metadata from YAML with inline group tags
-    - |
-      INPUTS_JSON_FILE="artifacts/_inputs.json"
-      yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > "$INPUTS_JSON_FILE"
-
-    # Parse annotated groups
+    # Parse group metadata and input keys from commented YAML
     - |
       awk '
-          BEGIN {
-            current_group = "Ungrouped";
+        BEGIN {
+          current_group = "Ungrouped";
+          current_desc = "";
+        }
+        /^ *# *@group:/ {
+          match($0, /@group:[[:space:]]*(.+)/, m)
+          if (m[1]) current_group = m[1];
+        }
+        /^ *# *@desc:/ {
+          match($0, /@desc:[[:space:]]*(.*)/, m)
+          if (m[1]) current_desc = m[1];
+        }
+        /^[[:space:]]+[a-zA-Z0-9_]+:/ {
+          match($0, /^[[:space:]]+([a-zA-Z0-9_]+):/, m)
+          if (m[1]) {
+            print current_group "||" current_desc "||" m[1];
             current_desc = "";
           }
+        }
+      ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
 
-          /^[[:space:]]*# *@group:/ {
-            match($0, /@group:[[:space:]]*(.+)/, name)
-            if (name[1]) current_group = name[1]
-            next
-          }
-
-          /^[[:space:]]*# *@desc:/ {
-            match($0, /@desc:[[:space:]]*(.*)/, desc)
-            current_desc = desc[1]
-            next
-          }
-
-          /^[[:space:]]+[a-zA-Z0-9_]+:/ {
-            match($0, /^[[:space:]]+([a-zA-Z0-9_]+):/, m)
-            if (m[1]) {
-              print current_group "||" current_desc "||" m[1]
-              current_desc = ""
-            }
-          }
-        ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
-
-    # Debug:
     - echo "--- PARSED GROUPS ---"
     - cat artifacts/parsed_groups.txt
     - echo "--- END PARSED GROUPS ---"
 
-    # Generate markdown file from parsed input groups
+    # Generate Markdown input table
     - |
       OUTPUT_MD_FILE=artifacts/component_inputs.md
       INPUTS_JSON_FILE=artifacts/_inputs.json
       echo "" > "$OUTPUT_MD_FILE"
 
-      while IFS='|' read -r groupname groupdesc inputkey; do
-        if [ "$groupname" != "$current_group" ]; then
-          if [ -n "$current_group" ]; then
-            echo "" >> "$OUTPUT_MD_FILE"
-          fi
-          current_group="$groupname"
-          echo "### $groupname" >> "$OUTPUT_MD_FILE"
-          if [ -n "$groupdesc" ]; then
-            echo "_Description: $groupdesc_" >> "$OUTPUT_MD_FILE"
-          fi
+      current_group=""
+      while IFS='|' read -r group desc key; do
+        group=$(echo "$group" | xargs)
+        desc=$(echo "$desc" | xargs)
+        key=$(echo "$key" | xargs)
+
+        if [ "$group" != "$current_group" ]; then
+          if [ -n "$current_group" ]; then echo "" >> "$OUTPUT_MD_FILE"; fi
+          current_group="$group"
+          echo "### $group" >> "$OUTPUT_MD_FILE"
+          [ -n "$desc" ] && echo "_Description: $desc_" >> "$OUTPUT_MD_FILE"
           echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
           echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
         fi
 
-        required=$(jq -r --arg key "$inputkey" '.[$key].required // false' "$INPUTS_JSON_FILE")
-        default_val=$(jq -r --arg key "$inputkey" '.[$key].default // ""' "$INPUTS_JSON_FILE")
-        description=$(jq -r --arg key "$inputkey" '.[$key].description // ""' "$INPUTS_JSON_FILE")
+        required=$(jq -r --arg key "$key" '.[$key].required // false' "$INPUTS_JSON_FILE")
+        default=$(jq -r --arg key "$key" '.[$key].default // ""' "$INPUTS_JSON_FILE")
+        desc=$(jq -r --arg key "$key" '.[$key].description // ""' "$INPUTS_JSON_FILE")
 
-        if [ "$required" = "true" ]; then
-          required="✅"
-        else
-          required="🚫"
-        fi
-        if [ -z "$default_val" ] || [ "$default_val" = "null" ]; then
-          default_val="None"
-        fi
-        description_escaped=$(echo "$description" | sed 's/|/\\|/g')
+        required_icon="🚫"
+        [ "$required" = "true" ] && required_icon="✅"
+        [ -z "$default" ] || [ "$default" = "null" ] && default="None"
 
-        echo "| $inputkey | $required | $default_val | $description_escaped |" >> "$OUTPUT_MD_FILE"
+        desc=$(echo "$desc" | sed 's/|/\\|/g')
+        echo "| $key | $required_icon | $default | $desc |" >> "$OUTPUT_MD_FILE"
       done < artifacts/parsed_groups.txt
 
     - echo "--- Generated Markdown ---"
     - cat artifacts/component_inputs.md
     - echo "--- End of Markdown ---"
 
-    # Inject generated table into README
+    # Inject into README between custom tags
     - |
-      echo "Injecting into README.md..."
       START_TAG="<!-- START_C_INPUTS_MAP -->"
       END_TAG="<!-- END_C_INPUTS_MAP -->"
-      awk -v start="$START_TAG" -v end="$END_TAG" -v content="$(sed 's/\\/\\\\/g; s/"/\\"/g' artifacts/component_inputs.md | awk '{print "echo \"" $0 "\""}')" '
+      content=$(sed 's/\\/\\\\/g; s/"/\\"/g' artifacts/component_inputs.md | awk '{ print "echo \"" $0 "\"" }')
+
+      awk -v start="$START_TAG" -v end="$END_TAG" -v content="$content" '
         BEGIN {inblock=0}
         $0 ~ start { print; system(content); inblock=1; next }
         $0 ~ end { inblock=0 }
         !inblock { print }
       ' "$README_FILE" > updated_readme.md
 
-    # Commit updated README to GitLab
+    # Upload the updated README
     - |
-      echo "Uploading README.md update to GitLab..."
       CONTENT_BASE64=$(base64 -w 0 updated_readme.md)
       ENCODED_FILE_PATH=$(printf '%s' "$TARGET_FILE_PATH" | jq -s -R -r @uri)
       curl --request PUT --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-        --header "Content-Type: application/json" \
-        --data "{
-          \"branch\": \"$BRANCH_NAME\",
-          \"content\": \"$CONTENT_BASE64\",
-          \"commit_message\": \"Update component input map for $CI_COMMIT_TAG\",
-          \"encoding\": \"base64\"
-        }" \
-        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
+          --header "Content-Type: application/json" \
+          --data "{
+            \"branch\": \"$BRANCH_NAME\",
+            \"content\": \"$CONTENT_BASE64\",
+            \"commit_message\": \"Update component input map for $CI_COMMIT_TAG\",
+            \"encoding\": \"base64\"
+          }" \
+          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
   artifacts:
     paths:
       - artifacts/component_inputs.md
