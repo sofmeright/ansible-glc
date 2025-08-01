@@ -167,58 +167,29 @@ generate_readme_component_inputs:
 
     # Parse group metadata and input keys safely as TSV
     - |
-      yq eval -o=tsv '
-          to_entries
-          | map(select(.value._input_group_name))
-          | map([
-              .value._input_group_name,
-              (.value._input_group_desc // "" | tostring),
-              .key
-            ])
-          | .[]
-          | @tsv
-        ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.tsv
-
-    - echo "--- PARSED GROUPS TSV ---"
-    - cat artifacts/parsed_groups.tsv
-    - echo "--- END PARSED GROUPS TSV ---"
-
-    # Generate Markdown input table
-    - |
-      OUTPUT_MD_FILE=artifacts/component_inputs.md
-      INPUTS_JSON_FILE=artifacts/_inputs.json
-      echo "" > "$OUTPUT_MD_FILE"
-
-      current_group=""
-      while IFS=$'\t' read -r group desc key; do
-        group=$(echo "$group" | xargs)
-        desc=$(echo "$desc" | xargs)
-        key=$(echo "$key" | xargs)
-
-        if [ "$group" != "$current_group" ]; then
-          if [ -n "$current_group" ]; then echo "" >> "$OUTPUT_MD_FILE"; fi
-          current_group="$group"
-          echo "### $group" >> "$OUTPUT_MD_FILE"
-          [ -n "$desc" ] && echo "_Description: $desc_" >> "$OUTPUT_MD_FILE"
-          echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
-          echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
-        fi
-
-        required=$(jq -r --arg key "$key" '.[$key].required // false' "$INPUTS_JSON_FILE")
-        default=$(jq -r --arg key "$key" '.[$key].default // ""' "$INPUTS_JSON_FILE")
-        desc=$(jq -r --arg key "$key" '.[$key].description // ""' "$INPUTS_JSON_FILE")
-
-        required_icon="🚫"
-        [ "$required" = "true" ] && required_icon="✅"
-        if [ -z "$default" ] || [ "$default" = "null" ]; then
-          default="None"
-        fi
-
-        # Escape pipe characters in description for Markdown table
-        desc=$(echo "$desc" | sed 's/|/\\|/g')
-
-        echo "| $key | $required_icon | $default | $desc |" >> "$OUTPUT_MD_FILE"
-      done < artifacts/parsed_groups.tsv
+      yq eval '
+        to_entries
+        | map({
+            key: .key,
+            group: .value._input_group_name,
+            group_desc: (.value._input_group_desc // ""),
+            required: (has(.value.default) | not),
+            default: (.value.default // ""),
+            description: (.value.description // "")
+          })
+        | group_by(.group)
+        | .[] as $group_block
+        | (
+            "### \($group_block[0].group // "Ungrouped")\n\n\($group_block[0].group_desc)\n\n" +
+            "| Name | Required | Default | Description |\n" +
+            "|------|----------|---------|-------------|\n" +
+            (
+              $group_block
+              | map("| \(.key) | \(.required) | \(.default | @json) | \(.description) |")
+              | join("\n")
+            ) + "\n"
+          )
+      ' artifacts/_inputs_raw.yaml > artifacts/component_inputs.md
 
     - echo "--- Generated Markdown ---"
     - cat artifacts/component_inputs.md
