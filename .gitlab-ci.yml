@@ -138,119 +138,116 @@ update-release-badge:
 
 generate_readme_component_inputs:
   image: alpine:3.22.1
+  stage: release
   only:
     - tags
-  stage: release
   variables:
-    COMPONENT_SPEC_FILE: templates/run.yml   # adjust path to your spec file
-    OUTPUT_MD_FILE: artifacts/component_inputs.md
-  before_script: |
-    echo "Installing dependencies..."
-    apk add --no-cache curl jq bash coreutils
-    YQ_BINARY="yq_linux_amd64"
-    YQ_VERSION="v4.44.1"  # Check https://github.com/mikefarah/yq/releases for latest
-    curl -Ls "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o /usr/bin/yq
-    chmod +x /usr/bin/yq
-  script: |
-    # Step 1: Read the component spec raw text for group markers
-    GROUPS_RAW=$(sed -n '/spec:/,/^[^ ]/p' "$COMPONENT_SPEC_FILE" | sed -n '/inputs:/,/^[^ ]/p' | sed '1d;$d')
+    COMPONENT_SPEC_FILE: templates/run.yml
+    README_FILE: README.md
+    OUTPUT_MD_FILE: component_inputs.md
+    BRANCH_NAME: "main"
+    TARGET_FILE_PATH: "README.md"
+  before_script:
+    - echo "Installing tools..."
+    - apk add --no-cache curl jq bash coreutils
+    - YQ_BINARY="yq_linux_amd64"
+    - YQ_VERSION="v4.44.1"
+    - curl -Ls "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o /usr/bin/yq
+    - chmod +x /usr/bin/yq
+  script:
+    - mkdir -p artifacts
 
-    # We'll parse the spec.inputs keys and values with yq:
-    INPUTS_JSON=$(yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE")
+    # Extract spec.inputs block for inline group tag parsing
+    - GROUPS_RAW=$(sed -n '/spec:/,/^[^ ]/p' "$COMPONENT_SPEC_FILE" | sed -n '/inputs:/,/^[^ ]/p' | sed '1d;$d')
 
-    # Step 2: parse groups and assign inputs to groups
-    # - GROUPS_RAW lines example:
-    # # <!-- c_input_group_name="Primary Inputs" -->
-    # # <!-- c_input_group_desc="" -->
-    # artifacts:
-    #   default: []
-    #   description: 'Optional array of paths to preserve as CI/CD artifacts.'
-    # ...
+    # Convert YAML to JSON
+    - INPUTS_JSON=$(yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE")
 
-    # We'll do a simple state machine with awk:
-    echo "$GROUPS_RAW" | awk '
-    BEGIN {
-      group_name = "Ungrouped Inputs"
-      group_desc = ""
-      in_input = 0
-    }
-    /^# <!-- c_input_group_name="?([^"]*)"? -->/ {
-      if (in_input) print "<<<END_GROUP>>>" group_name "|" group_desc
-      match($0, /c_input_group_name="?([^"]*)"?/, arr)
-      group_name = arr[1]
-      group_desc = ""
-      in_input = 1
-      next
-    }
-    /^# <!-- c_input_group_desc="?([^"]*)"? -->/ {
-      match($0, /c_input_group_desc="?([^"]*)"?/, arr)
-      group_desc = arr[1]
-      next
-    }
-    /^[a-zA-Z0-9_]+:/ {
-      # input key line, output "group|input_key"
-      split($0, parts, ":")
-      input_key = parts[1]
-      print group_name "|" group_desc "|" input_key
-    }
-    END {
-      if (in_input) print "<<<END_GROUP>>>" group_name "|" group_desc
-    }
-    ' > parsed_groups.txt
+    # Group parsing with AWK
+    - |
+      echo "$GROUPS_RAW" | awk '
+      BEGIN {
+        group_name = "Ungrouped Inputs"
+        group_desc = ""
+        in_input = 0
+      }
+      /^# <!-- c_input_group_name="?([^"]*)"? -->/ {
+        if (in_input) print "<<<END_GROUP>>>" group_name "|" group_desc
+        match($0, /c_input_group_name="?([^"]*)"?/, arr)
+        group_name = arr[1]
+        group_desc = ""
+        in_input = 1
+        next
+      }
+      /^# <!-- c_input_group_desc="?([^"]*)"? -->/ {
+        match($0, /c_input_group_desc="?([^"]*)"?/, arr)
+        group_desc = arr[1]
+        next
+      }
+      /^[a-zA-Z0-9_]+:/ {
+        split($0, parts, ":")
+        input_key = parts[1]
+        print group_name "|" group_desc "|" input_key
+      }
+      END {
+        if (in_input) print "<<<END_GROUP>>>" group_name "|" group_desc
+      }
+      ' > parsed_groups.txt
 
-    # Step 3: read inputs from JSON and create markdown rows
-    # Format: group_name|group_desc|input_key per line in parsed_groups.txt
-
-    # Prepare markdown output file header empty
-    echo "" > "$OUTPUT_MD_FILE"
-
-    # Track groups
-    declare -A group_seen
-    current_group=""
-    while IFS='|' read -r groupname groupdesc inputkey; do
-      if [[ "$groupname" == <<<END_GROUP>>>* ]]; then
-        # end of group marker
-        current_group=""
-        continue
-      fi
-      if [[ "$groupname" != "$current_group" ]]; then
-        # new group header
-        if [[ -n "$current_group" ]]; then
-          # close previous table with a newline
-          echo "" >> "$OUTPUT_MD_FILE"
+    # Generate Markdown table
+    - |
+      echo "" > "$OUTPUT_MD_FILE"
+      declare -A group_seen
+      current_group=""
+      while IFS='|' read -r groupname groupdesc inputkey; do
+        if [[ "$groupname" == <<<END_GROUP>>>* ]]; then
+          current_group=""
+          continue
         fi
-        current_group="$groupname"
-        echo "### $groupname" >> "$OUTPUT_MD_FILE"
-        if [[ -n "$groupdesc" ]]; then
-          echo "" >> "$OUTPUT_MD_FILE"
-          echo "_Description: $groupdesc_" >> "$OUTPUT_MD_FILE"
-          echo "" >> "$OUTPUT_MD_FILE"
+        if [[ "$groupname" != "$current_group" ]]; then
+          [[ -n "$current_group" ]] && echo "" >> "$OUTPUT_MD_FILE"
+          current_group="$groupname"
+          echo "### $groupname" >> "$OUTPUT_MD_FILE"
+          [[ -n "$groupdesc" ]] && echo -e "\n_Description: $groupdesc_\n" >> "$OUTPUT_MD_FILE"
+          echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
+          echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
         fi
-        echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
-        echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
-      fi
+        required=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].required // false')
+        default_val=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].default // ""')
+        description=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].description // ""')
+        [[ "$required" == "true" ]] && required_emoji="✅" || required_emoji="🚫"
+        [[ -z "$default_val" || "$default_val" == "null" ]] && default_val="None"
+        description=${description//|/\\|}
+        echo "| $inputkey | $required_emoji | $default_val | $description |" >> "$OUTPUT_MD_FILE"
+      done < parsed_groups.txt
 
-      # Fetch properties from JSON:
-      required=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].required // false')
-      default_val=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].default // ""')
-      description=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].description // ""')
+    # Inject table into README.md between comment markers
+    - |
+      echo "Injecting into README.md..."
+      START_TAG="<!-- START_C_INPUTS_MAP -->"
+      END_TAG="<!-- END_C_INPUTS_MAP -->"
+      awk -v start="$START_TAG" -v end="$END_TAG" -v newcontent="$(cat "$OUTPUT_MD_FILE")" '
+        BEGIN { inblock=0 }
+        $0 ~ start { print; print newcontent; inblock=1; next }
+        $0 ~ end { inblock=0 }
+        !inblock { print }
+      ' "$README_FILE" > updated_readme.md
 
-      # Format required as emoji
-      if [[ "$required" == "true" ]]; then
-        required_emoji="✅"
-      else
-        required_emoji="🚫"
-      fi
+    # Commit updated README.md to GitLab
+    - |
+      echo "Uploading README.md update to GitLab..."
+      CONTENT_BASE64=$(base64 -w 0 updated_readme.md)
+      ENCODED_FILE_PATH=$(printf '%s' "$TARGET_FILE_PATH" | jq -s -R -r @uri)
+      curl --request PUT --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data "{
+          \"branch\": \"$BRANCH_NAME\",
+          \"content\": \"$CONTENT_BASE64\",
+          \"commit_message\": \"Update component input map for $CI_COMMIT_TAG\",
+          \"encoding\": \"base64\"
+        }" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
 
-      # Normalize default val display
-      if [[ -z "$default_val" || "$default_val" == "null" ]]; then
-        default_val="None"
-      fi
-
-      # Escape | in description
-      description=${description//|/\\|}
-
-      echo "| $inputkey | $required_emoji | $default_val | $description |" >> "$OUTPUT_MD_FILE"
-    done < parsed_groups.txt
-
-    echo "✅ Component inputs markdown generated at $OUTPUT_MD_FILE"
+  artifacts:
+    paths:
+      - artifacts/component_inputs.md
