@@ -166,6 +166,7 @@ generate_readme_component_inputs:
     - echo "--- END RAW INPUT BLOCK ---"
 
     # Run script to generate component-inputs syntax infos.
+    - chmod +x scripts/component-inputs-syntax.sh
     - ./scripts/component-inputs-syntax.sh artifacts/_inputs_raw.yaml artifacts/component_inputs.md
 
     - echo "--- Generated Markdown ---"
