@@ -142,7 +142,7 @@ generate_readme_component_inputs:
     - tags
   stage: release
   variables:
-    COMPONENT_SPEC_FILE: templates/run.yaml   # adjust path to your spec file
+    COMPONENT_SPEC_FILE: templates/run.yml   # adjust path to your spec file
     OUTPUT_MD_FILE: artifacts/component_inputs.md
   script: |
     apk add --no-cache curl jq bash coreutils
