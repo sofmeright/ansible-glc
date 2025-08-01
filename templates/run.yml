@@ -2,44 +2,63 @@
 
 spec:
   inputs:
-    # @group: Gitlab Job Config
-    # @desc: Inputs that configure GitLab Job behavior
+    # Gitlab Job Config:
     as:
       default: run-ansible
       description: Job name alias used in the pipeline graph.
-      _group: Gitlab Job Config
-      _desc: Inputs that configure GitLab Job behavior
+      _input_group_name: Gitlab Job Config
+      _input_group_desc: Inputs that configure GitLab Job behavior
     artifacts:
       default: []
       description: 'Optional array of paths to preserve as CI/CD artifacts.'
       type: array
+      _input_group_name: Gitlab Job Config
+      _input_group_desc: Inputs that configure GitLab Job behavior
     gitlab_branch:
       default: 'main'
       description: 'Target Git branch for commits.'
+      _input_group_name: Gitlab Job Config
+      _input_group_desc: Inputs that configure GitLab Job behavior
     gitlab_token:
       default: ''
       description: 'Token for authenticating GitLab API calls.'
+      _input_group_name: Gitlab Job Config
+      _input_group_desc: Inputs that configure GitLab Job behavior
     stage:
       default: ansible
       description: The pipeline stage this job will run in.
-    # @group: Ansible Config
+      _input_group_name: Gitlab Job Config
+      _input_group_desc: Inputs that configure GitLab Job behavior
+    # Ansible Config:
     ansible_host_key_checking:
       default: false
       description: Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.)
+      _input_group_name: Ansible Config
+      _input_group_desc: 
     ansible_inventory:
       default: ansible/inventory
       description: 'Ansible inventory file with host targets.'
+      _input_group_name: Ansible Config
+      _input_group_desc: 
     ansible_playbook:
       description: 'Ansible playbook filename.'
+      _input_group_name: Ansible Config
+      _input_group_desc: 
     ssh_private_key:
       default: ''
       description: 'SSH private key for SSH key-based auth.'
+      _input_group_name: Ansible Config
+      _input_group_desc: 
     windows_password:
       default: ''
       description: 'Password for non-domain Windows hosts.'
+      _input_group_name: Ansible Config
+      _input_group_desc: 
     working_dir:
       default: ''
       description: 'The base path to assign during ansible execution.'
+      _input_group_name: Ansible Config
+      _input_group_desc: 
 
 
 ---
