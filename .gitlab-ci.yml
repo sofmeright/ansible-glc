@@ -158,20 +158,12 @@ generate_readme_component_inputs:
     - mkdir -p artifacts
 
     # Extract spec.inputs block for inline group tag parsing
-    - GROUPS_RAW=$(sed -n '/spec:/,/^[^ ]/p' "$COMPONENT_SPEC_FILE" | sed -n '/inputs:/,/^[^ ]/p' | sed '1d;$d')
-
-    # Debug:
-    - echo "--- GROUPS_RAW ---"
-    - echo "$GROUPS_RAW"
-    - echo "--- END GROUPS_RAW ---"
-
-    # Convert YAML to JSON
-    - awk '/^[[:space:]]*inputs:/ {flag=1; next} /^[^[:space:]]/ {flag=0} flag' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
+    - yq '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
     
     - echo "--- RAW INPUT BLOCK ---"
     - cat artifacts/_inputs_raw.yaml
     - echo "--- END RAW INPUT BLOCK ---"
-    
+
     # Extract input metadata from YAML with inline group tags
     - |
       INPUTS_JSON_FILE="artifacts/_inputs.json"
