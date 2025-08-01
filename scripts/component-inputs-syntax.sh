@@ -1,33 +1,42 @@
 #!/bin/bash
 set -euo pipefail
 
-INPUT_FILE="$1"
-OUTPUT_FILE="$2"
+COMPONENT_SPEC_FILE="$1"
+OUTPUT_MD_FILE="$2"
 
-# Clean YAML before yq
-awk '/^---$/ {exit} {print}' artifacts/_inputs_raw.yaml > artifacts/_inputs_raw_clean.yaml
-mv artifacts/_inputs_raw_clean.yaml artifacts/_inputs_raw.yaml
+mkdir -p "$(dirname "$OUTPUT_MD_FILE")"
 
-yq eval '
+# Step 1: Extract inputs as clean JSON
+yq eval -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > inputs.json
+
+# Step 2: Use jq to group by _input_group_name and generate markdown
+jq -r '
+  # Convert object to array of entries with needed fields
   to_entries
   | map({
       key: .key,
-      group: .value._input_group_name,
+      group: (.value._input_group_name // "Ungrouped"),
       group_desc: (.value._input_group_desc // ""),
-      required: (.value | has("default") | not),
+      required: (has(.value.default) | not),
       default: (.value.default // ""),
       description: (.value.description // "")
     })
+  # Group by group name
   | group_by(.group)
-  | .[] as $group_block
-  | (
-      "### \($group_block[0].group // \"Ungrouped\")\n\n\($group_block[0].group_desc)\n\n" +
+  | map(
+      # For each group, produce markdown block
+      ("### " + (.[0].group) + "\n") +
+      (if .[0].group_desc != "" then ("_Description: " + .[0].group_desc + "\n") else "" end) +
       "| Name | Required | Default | Description |\n" +
       "|------|----------|---------|-------------|\n" +
       (
-        $group_block
-        | map("| \(.key) | \(.required) | \(.default | @json) | \(.description) |")
-        | join("\n")
+        map(
+          "| " + .key + 
+          " | " + (if .required then "✅" else "🚫" end) +
+          " | " + (if (.default | tostring) == "" then "None" else (.default | tostring) end) +
+          " | " + (.description | gsub("\\|"; "\\|")) + " |"
+        ) | join("\n")
       ) + "\n"
     )
-' "$INPUT_FILE" > "$OUTPUT_FILE"
+  | join("\n")
+' inputs.json > "$OUTPUT_MD_FILE"
