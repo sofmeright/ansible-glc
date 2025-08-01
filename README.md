@@ -1,3 +1,6 @@
+![Latest Release](https://gitlab.prplanit.com/components/ansible/-/badges/release.svg) ![Latest Release Status](https://gitlab.prplanit.com/components/ansible/-/raw/main/assets/badge-release-status.svg) [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T41IT163)
+
+
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/T6T41IT163)
 # ![Ansible](https://gitlab.prplanit.com/uploads/-/system/project/avatar/21/Ansible_Logo.png?width=20) Ansible Gitlab Component
 
