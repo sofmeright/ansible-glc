@@ -231,9 +231,9 @@ generate_readme_component_inputs:
       echo "Injecting into README.md..."
       START_TAG="<!-- START_C_INPUTS_MAP -->"
       END_TAG="<!-- END_C_INPUTS_MAP -->"
-      awk -v start="$START_TAG" -v end="$END_TAG" -v content="$(cat artifacts/component_inputs.md)" '
-        BEGIN { inblock=0 }
-        $0 ~ start { print; print content; inblock=1; next }
+      awk -v start="$START_TAG" -v end="$END_TAG" -v content="$(sed 's/\\/\\\\/g; s/"/\\"/g' artifacts/component_inputs.md | awk '{print "echo \"" $0 "\""}')" '
+        BEGIN {inblock=0}
+        $0 ~ start { print; system(content); inblock=1; next }
         $0 ~ end { inblock=0 }
         !inblock { print }
       ' "$README_FILE" > updated_readme.md
