@@ -168,26 +168,26 @@ generate_readme_component_inputs:
     # Parse group metadata and input keys from commented YAML
     - |
       awk '
-        BEGIN {
-          current_group = "Ungrouped";
-          current_desc = "";
-        }
-        /^ *# *@group:/ {
-          match($0, /@group:[[:space:]]*(.+)/, m)
-          if (m[1]) current_group = m[1];
-        }
-        /^ *# *@desc:/ {
-          match($0, /@desc:[[:space:]]*(.*)/, m)
-          if (m[1]) current_desc = m[1];
-        }
-        /^[[:space:]]+[a-zA-Z0-9_]+:/ {
-          match($0, /^[[:space:]]+([a-zA-Z0-9_]+):/, m)
-          if (m[1]) {
-            print current_group "||" current_desc "||" m[1];
+          BEGIN {
+            current_group = "Ungrouped";
             current_desc = "";
           }
-        }
-      ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
+          /^[[:space:]]*# *@group:/ {
+            match($0, /@group:[[:space:]]*(.+)/, m)
+            if (m[1]) current_group = m[1]
+          }
+          /^[[:space:]]*# *@desc:/ {
+            match($0, /@desc:[[:space:]]*(.*)/, m)
+            if (m[1]) current_desc = m[1]
+          }
+          /^[a-zA-Z0-9_]+:/ {
+            match($0, /^([a-zA-Z0-9_]+):/, m)
+            if (m[1]) {
+              print current_group "||" current_desc "||" m[1]
+              current_desc = ""
+            }
+          }
+        ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
 
     - echo "--- PARSED GROUPS ---"
     - cat artifacts/parsed_groups.txt
