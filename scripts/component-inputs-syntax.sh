@@ -5,7 +5,8 @@ INPUT_FILE="$1"
 OUTPUT_FILE="$2"
 
 # Clean YAML before yq
-sed -i '/^---$/,$d' artifacts/_inputs_raw.yaml
+awk '/^---$/ {exit} {print}' artifacts/_inputs_raw.yaml > artifacts/_inputs_raw_clean.yaml
+mv artifacts/_inputs_raw_clean.yaml artifacts/_inputs_raw.yaml
 
 yq eval '
   to_entries
