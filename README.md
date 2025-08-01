@@ -35,6 +35,26 @@ deploy:
 
 <!-- START_C_INPUTS_MAP -->
 
+### Gitlab Job Config
+_Description: 
+| Name | Required | Default | Description |
+|------|----------|---------|-------------|
+| as | 🚫 | run-ansible | Job name alias used in the pipeline graph. |
+| artifacts | 🚫 | [] | Optional array of paths to preserve as CI/CD artifacts. |
+| gitlab_branch | 🚫 | main | Target Git branch for commits. |
+| gitlab_token | 🚫 | None | Token for authenticating GitLab API calls. |
+| stage | 🚫 | ansible | The pipeline stage this job will run in. |
+
+### Ansible Config
+_Description: 
+| Name | Required | Default | Description |
+|------|----------|---------|-------------|
+|  | 🚫 | None |  |
+|  | 🚫 | None |  |
+|  | 🚫 | None |  |
+|  | 🚫 | None |  |
+|  | 🚫 | None |  |
+|  | 🚫 | None |  |
 <!-- END_C_INPUTS_MAP -->
 
 ### Primary Inputs
