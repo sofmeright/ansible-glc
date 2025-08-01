@@ -226,6 +226,10 @@ generate_readme_component_inputs:
         echo "| $inputkey | $required | $default_val | $description_escaped |" >> "$OUTPUT_MD_FILE"
       done < artifacts/parsed_groups.txt
 
+    - echo "--- Generated Markdown ---"
+    - cat artifacts/component_inputs.md
+    - echo "--- End of Markdown ---"
+    
     # Inject generated table into README
     - |
       echo "Injecting into README.md..."
