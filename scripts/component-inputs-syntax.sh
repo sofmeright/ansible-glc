@@ -10,7 +10,7 @@ yq eval '
       key: .key,
       group: .value._input_group_name,
       group_desc: (.value._input_group_desc // ""),
-      required: (has(.value.default) | not),
+      required: (.value | has("default") | not),
       default: (.value.default // ""),
       description: (.value.description // "")
     })
