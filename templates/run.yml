@@ -2,10 +2,15 @@
 
 spec:
   inputs:
+    artifacts:
+      default: ''
+      description: 'Optional list of paths to preserve as CI/CD artifacts.'
     as:
       default: run-ansible
+      description: Job name alias used in the pipeline graph.
     stage:
       default: ansible
+      description: The pipeline stage this job will run in.
 
     ansible_host_key_checking:
       default: false
@@ -15,18 +20,15 @@ spec:
       description: 'Ansible inventory file with host targets.'
     ansible_playbook:
       description: 'Ansible playbook filename.'
-
-    ssh_private_key:
-      default: ''
-      description: 'SSH private key for SSH key-based auth.'
-
     gitlab_branch:
       default: 'main'
       description: 'Target Git branch for commits.'
     gitlab_token:
       default: ''
       description: 'Token for authenticating GitLab API calls.'
-
+    ssh_private_key:
+      default: ''
+      description: 'SSH private key for SSH key-based auth.'
     windows_password:
       default: ''
       description: 'Password for non-domain Windows hosts.'
@@ -38,10 +40,17 @@ spec:
 ---
 
 '$[[ inputs.as ]]':
-  stage: '$[[ inputs.stage ]]'
+  artifacts:
+    when: always
+    paths: $[[ inputs.artifacts ]]
   image:
     name: prplanit/ansible-oci:latest
     entrypoint: [""]
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "main"'
+      #changes:
+        #- '$[[ inputs.root_dir ]]/$[[ inputs.project_file ]]'
+  stage: '$[[ inputs.stage ]]'
   variables:
     ANSIBLE_HOST_KEY_CHECKING: $[[ inputs.ansible_host_key_checking ]]
     ANSIBLE_INVENTORY: $[[ inputs.ansible_inventory ]]
@@ -51,7 +60,7 @@ spec:
     SSH_PRIVATE_KEY: $[[ inputs.ssh_private_key ]]
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
-    
+
   before_script: |
     eval "$(ssh-agent -s)"
     mkdir -p ~/.ssh
@@ -75,7 +84,3 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
-  rules:
-    - if: '$CI_COMMIT_REF_NAME == "main"'
-      #changes:
-        #- '$[[ inputs.root_dir ]]/$[[ inputs.project_file ]]'
