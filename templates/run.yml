@@ -3,7 +3,7 @@
 spec:
   inputs:
     artifacts:
-      default: ''
+      default: []
       description: 'Optional list of paths to preserve as CI/CD artifacts.'
     as:
       default: run-ansible
