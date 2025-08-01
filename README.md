@@ -35,6 +35,7 @@ deploy:
 
 <!-- START_C_INPUTS_MAP -->
 
+|  | 🚫 | None |  |
 <!-- END_C_INPUTS_MAP -->
 
 ### Primary Inputs
