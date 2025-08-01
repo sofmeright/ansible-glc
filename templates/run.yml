@@ -4,7 +4,8 @@ spec:
   inputs:
     artifacts:
       default: []
-      description: 'Optional list of paths to preserve as CI/CD artifacts.'
+      description: 'Optional array of paths to preserve as CI/CD artifacts.'
+      type: array
     as:
       default: run-ansible
       description: Job name alias used in the pipeline graph.
