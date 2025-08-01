@@ -197,29 +197,31 @@ generate_readme_component_inputs:
     # Generate Markdown table
     - |
       echo "" > "$OUTPUT_MD_FILE"
-      declare -A group_seen
-      current_group=""
-      while IFS='|' read -r groupname groupdesc inputkey; do
-        if [[ "$groupname" == <<<END_GROUP>>>* ]]; then
+      bash -c '
+          declare -A group_seen
           current_group=""
-          continue
-        fi
-        if [[ "$groupname" != "$current_group" ]]; then
-          [[ -n "$current_group" ]] && echo "" >> "$OUTPUT_MD_FILE"
-          current_group="$groupname"
-          echo "### $groupname" >> "$OUTPUT_MD_FILE"
-          [[ -n "$groupdesc" ]] && echo -e "\n_Description: $groupdesc_\n" >> "$OUTPUT_MD_FILE"
-          echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
-          echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
-        fi
-        required=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].required // false')
-        default_val=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].default // ""')
-        description=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].description // ""')
-        [[ "$required" == "true" ]] && required_emoji="✅" || required_emoji="🚫"
-        [[ -z "$default_val" || "$default_val" == "null" ]] && default_val="None"
-        description=${description//|/\\|}
-        echo "| $inputkey | $required_emoji | $default_val | $description |" >> "$OUTPUT_MD_FILE"
-      done < parsed_groups.txt
+          while IFS='|' read -r groupname groupdesc inputkey; do
+            if [[ "$groupname" == <<<END_GROUP>>>* ]]; then
+              current_group=""
+              continue
+            fi
+            if [[ "$groupname" != "$current_group" ]]; then
+              [[ -n "$current_group" ]] && echo "" >> "$OUTPUT_MD_FILE"
+              current_group="$groupname"
+              echo "### $groupname" >> "$OUTPUT_MD_FILE"
+              [[ -n "$groupdesc" ]] && echo -e "\n_Description: $groupdesc_\n" >> "$OUTPUT_MD_FILE"
+              echo "| Name | Required | Default | Description |" >> "$OUTPUT_MD_FILE"
+              echo "|------|----------|---------|-------------|" >> "$OUTPUT_MD_FILE"
+            fi
+            required=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].required // false')
+            default_val=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].default // ""')
+            description=$(echo "$INPUTS_JSON" | jq -r --arg key "$inputkey" '.[$key].description // ""')
+            [[ "$required" == "true" ]] && required_emoji="✅" || required_emoji="🚫"
+            [[ -z "$default_val" || "$default_val" == "null" ]] && default_val="None"
+            description=${description//|/\\|}
+            echo "| $inputkey | $required_emoji | $default_val | $description |" >> "$OUTPUT_MD_FILE"
+          done < parsed_groups.txt
+        '
 
     # Inject table into README.md between comment markers
     - |
