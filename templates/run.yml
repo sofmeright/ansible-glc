@@ -7,6 +7,8 @@ spec:
     as:
       default: run-ansible
       description: Job name alias used in the pipeline graph.
+      _group: Gitlab Job Config
+      _desc: Inputs that configure GitLab Job behavior
     artifacts:
       default: []
       description: 'Optional array of paths to preserve as CI/CD artifacts.'
