@@ -165,6 +165,8 @@ generate_readme_component_inputs:
     - cat artifacts/_inputs_raw.yaml
     - echo "--- END RAW INPUT BLOCK ---"
 
+    - awk '/^[a-zA-Z0-9_]+:/ { print "KEY: " $0 }' | echo
+
     # Parse group metadata and input keys from commented YAML
     - |
       awk '
