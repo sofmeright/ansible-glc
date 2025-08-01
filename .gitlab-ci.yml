@@ -196,7 +196,7 @@ generate_readme_component_inputs:
             sub(":", "", input_name)
             print current_group "||" current_desc "||" input_name
           }
-        ' "$COMPONENT_SPEC_FILE" > artifacts/parsed_groups.txt
+        ' artifacts/_inputs_raw.yaml > artifacts/parsed_groups.txt
 
     # Debug:
     - echo "--- PARSED GROUPS ---"
