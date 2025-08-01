@@ -22,7 +22,8 @@ jq -r '
     })
   | group_by(.group)
   | map(
-      "### \(. [0].group // \"Ungrouped\")\n\n\(. [0].group_desc)\n\n" +
+      "### " + (.[0].group // "Ungrouped") + "\n\n" +
+      (.[0].group_desc) + "\n\n" +
       "| Name | Required | Default | Description |\n" +
       "|------|----------|---------|-------------|\n" +
       (
