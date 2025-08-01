@@ -160,6 +160,7 @@ generate_readme_component_inputs:
     # Extract inputs YAML block
     - yq '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
     - yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs.json
+    - sed -i '/^---$/,$d' artifacts/_inputs_raw.yaml
 
     - echo "--- RAW INPUT BLOCK ---"
     - cat artifacts/_inputs_raw.yaml
