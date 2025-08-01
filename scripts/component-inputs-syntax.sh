@@ -32,3 +32,6 @@ jq -r '
     )
   | join("\n")
 ' inputs.json > "$OUTPUT_MD_FILE"
+
+# Replace true/false with ✅/🚫 in the output Markdown
+sed -i 's/| true |/| ✅ |/g; s/| false |/| 🚫 |/g' "$OUTPUT_MD_FILE"
