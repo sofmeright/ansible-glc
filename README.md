@@ -40,13 +40,13 @@ deploy:
 
 | Name | Required | Default | Description |
 |------|----------|---------|-------------|
-| ansible_host_key_checking | 🚫 |  | Disables host key checks in SSH during Ansible runs. (Not recommended in untrusted environments.) |
-| ansible_inventory | 🚫 | ansible/inventory | Ansible inventory file with host targets. |
-| ansible_playbook | ✅ |  | Ansible playbook filename. |
+| ansible_host_key_checking | 🚫 |  | Disables SSH host key checking. (Discourgaged in untrusted environments.) |
+| ansible_inventory | 🚫 | ansible/inventory | Path to an inventory file with hosts/infra to target. |
+| ansible_playbook | ✅ |  | Path to a playbook file. |
 | sops_age_key_b64 | 🚫 |  | A Base64-encoded Age key for SOPS. |
-| sops_age_key_path | 🚫 |  | Path to a Age key secret file for SOPS. |
-| ssh_private_key | 🚫 |  | SSH private key for SSH key-based auth. |
-| windows_password | 🚫 |  | Password for non-domain Windows hosts. |
+| sops_age_key_path | 🚫 |  | Path to an Age key stored as a file for SOPS. |
+| ssh_private_key | 🚫 |  | The SSH private key used for SSH key-based auth. |
+| windows_password | 🚫 |  | The password used to connect to non-domain managed Windows hosts. |
 | working_dir | 🚫 |  | The base path to assign during ansible execution. |
 
 ### Gitlab Job Config
@@ -55,11 +55,11 @@ Inputs that configure GitLab Job behavior
 
 | Name | Required | Default | Description |
 |------|----------|---------|-------------|
-| as | 🚫 | run-ansible | Job name alias used in the pipeline graph. |
-| artifacts | 🚫 | [] | Optional array of paths to preserve as CI/CD artifacts. |
+| as | 🚫 | run-ansible | The intended name of the CI job spawned by this component. |
+| artifacts | 🚫 | [] | An array of paths to preserve as CI/CD artifacts. |
 | gitlab_branch | 🚫 | main | Target Git branch for commits. |
 | gitlab_token | 🚫 |  | Token for authenticating GitLab API calls. |
-| stage | 🚫 | ansible | The pipeline stage this job will run in. |
+| stage | 🚫 | ansible | The intended name of the CI stage this job will run in. |
 
 <!-- END_C_INPUTS_MAP -->
 
