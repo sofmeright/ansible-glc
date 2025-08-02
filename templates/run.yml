@@ -70,7 +70,6 @@ spec:
       _input_group_name: Ansible Config
       _input_group_desc:
 
-
 ---
 
 '$[[ inputs.as ]]':
