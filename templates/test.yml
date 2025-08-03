@@ -16,7 +16,7 @@ spec:
 '$[[ inputs.as ]]':
   stage: '$[[ inputs.stage ]]'
   image:
-    name: alpine:latest
+    name: prplanit/ansible-oci:latest
     entrypoint: [""]
   variables:
     ANSIBLE_DIR: "$[[ inputs.root_dir ]]"
@@ -25,12 +25,7 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo "AntParade 🐜 GitOps - Preparing $CI_JOB_IMAGE to test/lint Ansible playbooks & tasks..."
     echo "---------------------------------------------------------------------------"
-    echo "Installing dependencies (ansible-core ansible-lint)..."
-    apk add --no-cache ansible-core ansible-lint >/dev/null
-    echo "---------------------------------------------------------------------------"
-    echo "Installing additional modules from the ansible-galaxy collection [ansible.posix community.docker]..."
-    ansible-galaxy collection install ansible.posix >/dev/null
-    ansible-galaxy collection install community.docker >/dev/null
+    echo "Installing dependencies..."
     echo "---------------------------------------------------------------------------"
     echo "Entering the Ansible root directory"
     cd ${ANSIBLE_DIR} >/dev/null
