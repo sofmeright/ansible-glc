@@ -2,73 +2,49 @@
 
 spec:
   inputs:
-    # Gitlab Job Config:
-    as:
-      default: run-ansible
+    # input_section_name- Gitlab Job Config
+    # input_section_desc- Inputs that configure GitLab Job behavior
+    job_name:
       description: 'The intended name of the CI job spawned by this component.'
-      _input_group_name: Gitlab Job Config
-      _input_group_desc: Inputs that configure GitLab Job behavior
+      default: run-ansible
     artifacts:
-      default: []
       description: 'An array of paths to preserve as CI/CD artifacts.'
       type: array
-      _input_group_name: Gitlab Job Config
-      _input_group_desc: Inputs that configure GitLab Job behavior
+      default: []
     gitlab_branch:
-      default: 'main'
       description: 'Target Git branch for commits.'
-      _input_group_name: Gitlab Job Config
-      _input_group_desc: Inputs that configure GitLab Job behavior
+      default: 'main'
     gitlab_token:
-      default: ''
       description: 'Token for authenticating GitLab API calls.'
-      _input_group_name: Gitlab Job Config
-      _input_group_desc: Inputs that configure GitLab Job behavior
+      default: ''
     stage:
-      default: ansible
       description: 'The intended name of the CI stage this job will run in.'
-      _input_group_name: Gitlab Job Config
-      _input_group_desc: Inputs that configure GitLab Job behavior
-    # Ansible Config:
+      default: ansible
+    # input_section_name- Ansible Config
+    # input_section_desc- Configuration settings for Ansible execution
     ansible_host_key_checking:
+      description: 'Disables SSH host key checking. (Discouraged in untrusted environments.)'
       default: false
-      description: Disables SSH host key checking. (Discourgaged in untrusted environments.)
-      _input_group_name: Ansible Config
-      _input_group_desc:
     ansible_inventory:
-      default: ansible/inventory
       description: 'Path to an inventory file with hosts/infra to target.'
-      _input_group_name: Ansible Config
-      _input_group_desc: 
+      default: ansible/inventory
     ansible_playbook:
       description: 'Path to a playbook file.'
-      _input_group_name: Ansible Config
-      _input_group_desc:
     sops_age_key_b64:
-      default: ''
       description: 'A Base64-encoded Age key for SOPS.'
-      _input_group_name: Ansible Config
-      _input_group_desc: ''
+      default: ''
     sops_age_key_path:
-      default: ''
       description: 'Path to an Age key stored as a file for SOPS.'
-      _input_group_name: Ansible Config
-      _input_group_desc: ''
+      default: ''
     ssh_private_key:
-      default: ''
       description: 'The SSH private key used for SSH key-based auth.'
-      _input_group_name: Ansible Config
-      _input_group_desc: 
+      default: ''
     windows_password:
-      default: ''
       description: 'The password used to connect to non-domain managed Windows hosts.'
-      _input_group_name: Ansible Config
-      _input_group_desc: 
-    working_dir:
       default: ''
+    working_dir:
       description: 'The base path to assign during ansible execution.'
-      _input_group_name: Ansible Config
-      _input_group_desc:
+      default: ''
 
 ---
 
