@@ -1,206 +1,23 @@
-# Slimmed down GitLab CI template for integrating Ansible release badge and release steps
-# into a reusable component, stripping out Docker build and Docker Hub references
+cache:
+  key: "${CI_COMMIT_REF_SLUG}-${CI_PIPELINE_ID}"
+  paths:
+    - .cache/
+
+include:
+  - component: $CI_SERVER_FQDN/components/stagefreight/gl-component-release@main
+    inputs:
+      gitlab_domain: "https://gitlab.prplanit.com"
+      component_spec_files:
+        - "templates/run.yml"
+        - "templates/test.yml"
+      readme_file: "README.md"
+      badge_template: "assets/badge-release-generic.svg"
+      badge_output: "assets/badge-release-status.svg"
+      branch_name: "main"
+  - project: 'components/stagefreight'
+    file: '/export-dependencies.yml'
+    ref: main
 
 stages:
+  - build
   - release
-
-variables:
-  GITLAB_DOMAIN: "https://gitlab.prplanit.com"
-  GIT_TAG: "$CI_COMMIT_TAG"
-
-# Job to create a GitLab release with notes
-create-release:
-  stage: release
-  image: alpine:3.22.1
-  needs:
-    - job: generate_release_notes
-      artifacts: true
-  only:
-    - tags
-  before_script: |
-    apk add --no-cache bash curl jq
-  script: |
-    echo "Reading changelog into memory..."
-    RELEASE_NOTES=$(cat release.md)
-
-    echo "Creating GitLab release for tag $CI_COMMIT_TAG..."
-    curl --fail --silent --header "PRIVATE-TOKEN: $GITLAB_TOKEN" --request POST \
-      --form "name=Release $CI_COMMIT_TAG" \
-      --form "tag_name=$CI_COMMIT_TAG" \
-      --form "description=$RELEASE_NOTES" \
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases" || echo "Release might already exist"
-
-    echo "✅ GitLab release created (or already exists)"
-
-    # Format the component name for the URL
-    # GitLab uses `-` instead of `/` in the catalog URL (i.e., ansible/run → ansible)
-    GITLAB_DOMAIN="$(echo "$CI_API_V4_URL" | sed -E 's|(https?://[^/]+)/.*|\1|')"
-    COMPONENT_NAME="ansible"
-    CATALOG_LINK="$GITLAB_DOMAIN/explore/catalog/components/$COMPONENT_NAME"
-
-    curl --silent --show-error --fail --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-      --request POST \
-      --header "Content-Type: application/json" \
-      --data "{\"name\":\"Ansible Component in GitLab Catalog\",\"url\":\"$CATALOG_LINK\",\"link_type\":\"other\"}" \
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$CI_COMMIT_TAG/assets/links"
-
-    echo "🧪 Validating GitLab release asset link..."
-
-    ASSET_LINKS=$(curl --silent --show-error --fail \
-      --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/releases/$CI_COMMIT_TAG/assets/links")
-
-    EXPECTED_LINK_NAME="Ansible Component in GitLab Catalog"
-
-    LINK_FOUND=$(echo "$ASSET_LINKS" | jq -e --arg NAME "$EXPECTED_LINK_NAME" '.[] | select(.name == $NAME)' > /dev/null && echo "yes" || echo "no")
-
-    if [ "$LINK_FOUND" = "yes" ]; then
-      echo ""
-      echo "🔗 ✅ Asset link '$EXPECTED_LINK_NAME' created successfully!"
-    else
-      echo ""
-      echo "❌ Asset link '$EXPECTED_LINK_NAME' not found!"
-      echo "🔍 Full asset links response:"
-      echo "$ASSET_LINKS"
-      exit 1
-    fi
-
-# Generate release notes to use in the GitLab release
-generate_release_notes:
-  stage: release
-  image: alpine:3.22.1
-  only:
-    - tags
-  artifacts:
-    paths:
-      - release.md
-    expire_in: 1 hour
-  before_script: |
-    chmod +x ./scripts/release-notes.sh
-  script: |
-    apk add --no-cache bash curl git
-    ./scripts/release-notes.sh > release.md
-    if [ ! -s release.md ]; then
-      echo "❌ release.md is empty!"
-      exit 1
-    fi
-    echo "✅ release.md created successfully"
-
-# Update release badge based on current pipeline status
-update-release-badge:
-  stage: release
-  image: alpine:3.22.1
-  only:
-    - tags
-  needs:
-    - job: create-release
-      artifacts: false
-  script: |
-    apk add --no-cache curl jq bash coreutils
-    echo "Getting current pipeline job statuses..."
-    JOB_STATUSES=$(curl -s --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/pipelines/$CI_PIPELINE_ID/jobs" | jq -r '.[].status')
-
-    ALL_SUCCESS=true
-    ANY_FAILED=false
-    for status in $JOB_STATUSES; do
-      case "$status" in
-        failed) ANY_FAILED=true; ALL_SUCCESS=false;;
-        running|pending) ALL_SUCCESS=false;;
-      esac
-    done
-
-    if [ "$ALL_SUCCESS" = true ]; then
-      STATUS="passed"; COLOR="#4c1"
-    elif [ "$ANY_FAILED" = true ]; then
-      STATUS="failed"; COLOR="#e05d44"
-    else
-      STATUS="running"; COLOR="#dfb317"
-    fi
-
-    mkdir -p assets
-    sed -e "s|{{COLOR}}|$COLOR|g" \
-        -e "s|{{STATUS}}|$STATUS|g" \
-        assets/badge-release-generic.svg > assets/badge-release-status.svg
-
-    CONTENT_BASE64=$(base64 -w 0 assets/badge-release-status.svg)
-    ENCODED_FILE_PATH="assets%2Fbadge-release-status.svg"
-
-    echo "Uploading badge to GitLab repo..."
-    curl --request PUT --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-      --header "Content-Type: application/json" \
-      --data "{\n        \"branch\": \"main\",\n        \"content\": \"$CONTENT_BASE64\",\n        \"commit_message\": \"Update release badge for $CI_COMMIT_TAG\",\n        \"encoding\": \"base64\"\n      }" \
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
-  artifacts:
-    paths:
-      - assets/badge-release-status.svg
-    expire_in: 1 hour
-
-generate_readme_component_inputs:
-  image: alpine:3.22.1
-  stage: release
-  only:
-    - tags
-  variables:
-    COMPONENT_SPEC_FILE: templates/run.yml
-    README_FILE: README.md
-    OUTPUT_MD_FILE: artifacts/component_inputs.md
-    BRANCH_NAME: "main"
-    TARGET_FILE_PATH: "README.md"
-  before_script:
-    - echo "Installing tools..."
-    - apk add --no-cache curl jq bash coreutils
-    - YQ_BINARY="yq_linux_amd64"
-    - YQ_VERSION="v4.44.1"
-    - curl -Ls "https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}/${YQ_BINARY}" -o /usr/bin/yq
-    - chmod +x /usr/bin/yq
-  script:
-    - mkdir -p artifacts
-
-    # Extract inputs YAML block
-    - yq '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs_raw.yaml
-    - yq -o=json '.spec.inputs' "$COMPONENT_SPEC_FILE" > artifacts/_inputs.json
-    - sed -i '/^---$/,$d' artifacts/_inputs_raw.yaml
-
-    - echo "--- RAW INPUT BLOCK ---"
-    - cat artifacts/_inputs_raw.yaml
-    - echo "--- END RAW INPUT BLOCK ---"
-
-    # Run script to generate component-inputs syntax infos.
-    - chmod +x scripts/component-inputs-syntax.sh
-    - ./scripts/component-inputs-syntax.sh artifacts/_inputs_raw.yaml artifacts/component_inputs.md
-
-    - echo "--- Generated Markdown ---"
-    - cat artifacts/component_inputs.md
-    - echo "--- End of Markdown ---"
-
-    # Inject into README between custom tags
-    - |
-      START_TAG="<!-- START_C_INPUTS_MAP -->"
-      END_TAG="<!-- END_C_INPUTS_MAP -->"
-      content=$(sed 's/\\/\\\\/g; s/"/\\"/g' artifacts/component_inputs.md | awk '{ print "echo \"" $0 "\"" }')
-
-      awk -v start="$START_TAG" -v end="$END_TAG" -v content="$content" '
-        BEGIN {inblock=0}
-        $0 ~ start { print; system(content); inblock=1; next }
-        $0 ~ end { inblock=0 }
-        !inblock { print }
-      ' "$README_FILE" > updated_readme.md
-
-    # Upload the updated README
-    - |
-      CONTENT_BASE64=$(base64 -w 0 updated_readme.md)
-      ENCODED_FILE_PATH=$(printf '%s' "$TARGET_FILE_PATH" | jq -s -R -r @uri)
-      curl --request PUT --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
-          --header "Content-Type: application/json" \
-          --data "{
-            \"branch\": \"$BRANCH_NAME\",
-            \"content\": \"$CONTENT_BASE64\",
-            \"commit_message\": \"Update component input map for $CI_COMMIT_TAG\",
-            \"encoding\": \"base64\"
-          }" \
-          "$CI_API_V4_URL/projects/$CI_PROJECT_ID/repository/files/$ENCODED_FILE_PATH"
-
-  artifacts:
-    paths:
-      - artifacts/component_inputs.md
