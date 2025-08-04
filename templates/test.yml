@@ -1,19 +1,22 @@
 ---
 spec:
   inputs:
-    as:
+    # input_section_name- Ansible Testing Config
+    # input_section_desc- Configuration for Ansible testing and linting jobs
+    job:
+      description: 'The intended name of the CI job spawned by this component.'
       default: test-ansible
     stage:
+      description: 'The intended name of the CI stage this job will run in.'
       default: test
-
     root_dir:
-      default: ${CI_PROJECT_DIR}/ansible
       description: 'Root directory containing Ansible config, inventory, and playbooks.'
+      default: ${CI_PROJECT_DIR}/ansible
     project_file:
       description: 'The filename of a valid Ansible Playbook that will be tested/linted.'
 
 ---
-'$[[ inputs.as ]]':
+'$[[ inputs.job ]]':
   stage: '$[[ inputs.stage ]]'
   image:
     name: prplanit/ansible-oci:latest
