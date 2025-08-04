@@ -42,13 +42,18 @@ deploy:
 # ⚙️ Inputs
 
 <!-- START_C_INPUTS_MAP -->
-### Ansible Config
+### Ungrouped
 
 
 
 | Name | Required | Default | Description |
 |------|----------|---------|-------------|
-| ansible_host_key_checking | 🚫 |  | Disables SSH host key checking. (Discourgaged in untrusted environments.) |
+| job_name | 🚫 | run-ansible | The intended name of the CI job spawned by this component. |
+| artifacts | 🚫 | [] | An array of paths to preserve as CI/CD artifacts. |
+| gitlab_branch | 🚫 | main | Target Git branch for commits. |
+| gitlab_token | 🚫 |  | Token for authenticating GitLab API calls. |
+| stage | 🚫 | ansible | The intended name of the CI stage this job will run in. |
+| ansible_host_key_checking | 🚫 |  | Disables SSH host key checking. (Discouraged in untrusted environments.) |
 | ansible_inventory | 🚫 | ansible/inventory | Path to an inventory file with hosts/infra to target. |
 | ansible_playbook | ✅ |  | Path to a playbook file. |
 | sops_age_key_b64 | 🚫 |  | A Base64-encoded Age key for SOPS. |
@@ -56,18 +61,6 @@ deploy:
 | ssh_private_key | 🚫 |  | The SSH private key used for SSH key-based auth. |
 | windows_password | 🚫 |  | The password used to connect to non-domain managed Windows hosts. |
 | working_dir | 🚫 |  | The base path to assign during ansible execution. |
-
-### Gitlab Job Config
-
-Inputs that configure GitLab Job behavior
-
-| Name | Required | Default | Description |
-|------|----------|---------|-------------|
-| as | 🚫 | run-ansible | The intended name of the CI job spawned by this component. |
-| artifacts | 🚫 | [] | An array of paths to preserve as CI/CD artifacts. |
-| gitlab_branch | 🚫 | main | Target Git branch for commits. |
-| gitlab_token | 🚫 |  | Token for authenticating GitLab API calls. |
-| stage | 🚫 | ansible | The intended name of the CI stage this job will run in. |
 
 <!-- END_C_INPUTS_MAP -->
 
