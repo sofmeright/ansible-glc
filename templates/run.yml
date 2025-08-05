@@ -66,7 +66,7 @@ spec:
     ANSIBLE_PLAYBOOK: $[[ inputs.ansible_playbook ]]
     GITLAB_BRANCH: $[[ inputs.gitlab_branch ]]
     GITLAB_TOKEN: $[[ inputs.gitlab_token ]]
-    SOPS_AGE_KEY_FILE: $[[ inputs.sops_age_key_secret_path ]]
+    SOPS_AGE_KEY_FILE: $[[ inputs.sops_age_key_path ]]
     SSH_PRIVATE_KEY: $[[ inputs.ssh_private_key ]]
     WINDOWS_PASSWORD: $[[ inputs.windows_password ]]
     WORKING_DIR: $[[ inputs.working_dir ]]
