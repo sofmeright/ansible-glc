@@ -101,7 +101,7 @@ spec:
       -e "gitlab_project_id=${CI_PROJECT_ID}" \
       -e "gitlab_token=${GITLAB_TOKEN}" \
       -e "windows_password=${WINDOWS_PASSWORD}" \
-      --verbose > ansible-execution.log 2>&1
+      --verbose 2>&1 | tee ansible-execution.log
     
     ANSIBLE_EXIT_CODE=$?
     
@@ -119,11 +119,13 @@ spec:
     Ansible Log:
     EOF
     
+    echo "Ansible Exited!"
+    echo "Execution Details:"
+    cat artifacts/ansible-deployment-summary.txt
+
     # Append the full log to the summary
     cat ansible-execution.log >> artifacts/ansible-deployment-summary.txt
-    
-    echo "Exported the full ansible log to artifacts/ansible-deployment-summary.txt"
-    cat artifacts/ansible-deployment-summary.txt
+    echo "Saved the ansible log to artifacts/ansible-deployment-summary.txt"
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
