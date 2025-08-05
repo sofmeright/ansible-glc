@@ -4,7 +4,7 @@ spec:
   inputs:
     # input_section_name- Gitlab Job Config
     # input_section_desc- Inputs that configure GitLab Job behavior
-    job_name:
+    job:
       description: 'The intended name of the CI job spawned by this component.'
       default: run-ansible
     artifacts:
@@ -48,7 +48,7 @@ spec:
 
 ---
 
-'$[[ inputs.as ]]':
+'$[[ inputs.job ]]':
   artifacts:
     when: always
     paths: $[[ inputs.artifacts ]]
