@@ -106,7 +106,7 @@ spec:
     ANSIBLE_EXIT_CODE=$?
     
     # Create deployment summary with basic info
-    cat << EOF > deployment-summary.txt
+    cat << EOF > artifacts/ansible-deployment-summary.txt
     Project: ${CI_PROJECT_NAME}
     Branch: ${CI_COMMIT_REF_NAME}
     Pipeline: ${CI_PIPELINE_ID}
@@ -120,7 +120,7 @@ spec:
     EOF
     
     # Append the full log to the summary
-    cat ansible-execution.log >> deployment-summary.txt
+    cat ansible-execution.log >> artifacts/ansible-deployment-summary.txt
     
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
