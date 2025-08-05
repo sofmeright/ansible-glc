@@ -90,9 +90,6 @@ spec:
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
     
-    # Create results tracking
-    echo "{\"deployment_start\": \"$(date -Iseconds)\", \"tasks\": []}" > ansible-results.json
-    
     # Run ansible with verbose output and capture results
     ansible-playbook -i "${ANSIBLE_INVENTORY}" "${ANSIBLE_PLAYBOOK}" \
       -e "ansible_host_key_checking=${ANSIBLE_HOST_KEY_CHECKING}" \
