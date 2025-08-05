@@ -108,24 +108,22 @@ spec:
     
     ANSIBLE_EXIT_CODE=$?
     
-    # Create deployment summary
+    # Create deployment summary with basic info
     cat << EOF > deployment-summary.txt
-  Project: ${CI_PROJECT_NAME}
-  Branch: ${CI_COMMIT_REF_NAME}
-  Pipeline: ${CI_PIPELINE_ID}
-  Deployment Status: $([ $ANSIBLE_EXIT_CODE -eq 0 ] && echo "SUCCESS" || echo "FAILED")
-  Exit Code: $ANSIBLE_EXIT_CODE
-  Timestamp: $(date -Iseconds)
-  Inventory: ${ANSIBLE_INVENTORY}
-  Playbook: ${ANSIBLE_PLAYBOOK}
-  EOF
+    Project: ${CI_PROJECT_NAME}
+    Branch: ${CI_COMMIT_REF_NAME}
+    Pipeline: ${CI_PIPELINE_ID}
+    Deployment Status: $([ $ANSIBLE_EXIT_CODE -eq 0 ] && echo "SUCCESS" || echo "FAILED")
+    Exit Code: $ANSIBLE_EXIT_CODE
+    Timestamp: $(date -Iseconds)
+    Inventory: ${ANSIBLE_INVENTORY}
+    Playbook: ${ANSIBLE_PLAYBOOK}
+
+    Ansible Log:
+    EOF
     
-    # Update results JSON with final status
-    jq --arg status "$([ $ANSIBLE_EXIT_CODE -eq 0 ] && echo 'success' || echo 'failed')" \
-      --arg end_time "$(date -Iseconds)" \
-      --arg exit_code "$ANSIBLE_EXIT_CODE" \
-      '.deployment_end = $end_time | .status = $status | .exit_code = ($exit_code | tonumber)' \
-      ansible-results.json > ansible-results-temp.json && mv ansible-results-temp.json ansible-results.json
+    # Append the full log to the summary
+    cat ansible-execution.log >> deployment-summary.txt
     
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
