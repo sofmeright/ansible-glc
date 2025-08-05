@@ -89,7 +89,10 @@ spec:
     echo "---------------------------------------------------------------------------"
     echo "Ansible GitOps Component 🅰️ - Playbook - Now launching the specified Ansible playbook"
     echo "---------------------------------------------------------------------------"
-    
+
+    # Record start time in seconds since epoch
+    START_TIME=$(date +%s)
+
     # Run ansible with verbose output and capture results
     ansible-playbook -i "${ANSIBLE_INVENTORY}" "${ANSIBLE_PLAYBOOK}" \
       -e "ansible_host_key_checking=${ANSIBLE_HOST_KEY_CHECKING}" \
@@ -102,9 +105,19 @@ spec:
       -e "gitlab_token=${GITLAB_TOKEN}" \
       -e "windows_password=${WINDOWS_PASSWORD}" \
       --verbose 2>&1 | tee ansible-execution.log
-    
+
+    # Capture exit code and stop time
     ANSIBLE_EXIT_CODE=$?
-    
+    END_TIME=$(date +%s)
+
+    # Compute elapsed duration (in seconds) and format it
+    DURATION_SECONDS=$((END_TIME - START_TIME))
+    DURATION_FMT=$(printf '%02d:%02d:%02d\n' $((DURATION_SECONDS/3600)) $((DURATION_SECONDS%3600/60)) $((DURATION_SECONDS%60)))
+
+    echo "---------------------------------------------------------------------------"
+    echo " Ansible GitOps Component 🅰️ - exit - Ansible Playbook Details"
+    echo "---------------------------------------------------------------------------"
+
     # Create deployment summary with basic info
     cat << EOF > artifacts/ansible-deployment-summary.txt
     Project: ${CI_PROJECT_NAME}
@@ -115,19 +128,22 @@ spec:
     Timestamp: $(date -Iseconds)
     Inventory: ${ANSIBLE_INVENTORY}
     Playbook: ${ANSIBLE_PLAYBOOK}
+    Time to Complete: ${DURATION_FMT}
 
     Ansible Log:
     EOF
-    
-    echo "Ansible Exited!"
-    echo "Execution Details:"
-    cat artifacts/ansible-deployment-summary.txt
 
     # Append the full log to the summary
     cat ansible-execution.log >> artifacts/ansible-deployment-summary.txt
+
+    # Clean the output log
+    sed -i "/the output has been hidden due to the fact that 'no_log: true' was specified for this result/d" artifacts/ansible-deployment-summary.txt
+    
+    cat artifacts/ansible-deployment-summary.txt
+
     echo "Saved the ansible log to artifacts/ansible-deployment-summary.txt"
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
-    
+
     exit $ANSIBLE_EXIT_CODE
