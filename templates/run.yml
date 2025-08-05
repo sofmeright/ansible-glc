@@ -122,6 +122,8 @@ spec:
     # Append the full log to the summary
     cat ansible-execution.log >> artifacts/ansible-deployment-summary.txt
     
+    echo "Exported the full ansible log to artifacts/ansible-deployment-summary.txt"
+    cat artifacts/ansible-deployment-summary.txt
     echo "---------------------------------------------------------------------------"
     echo " Ansible GitOps Component 🅰️ - exit - Finished executing the specified Ansible playbook ✅"
     echo "---------------------------------------------------------------------------"
