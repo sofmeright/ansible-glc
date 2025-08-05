@@ -104,7 +104,7 @@ spec:
       -e "gitlab_project_id=${CI_PROJECT_ID}" \
       -e "gitlab_token=${GITLAB_TOKEN}" \
       -e "windows_password=${WINDOWS_PASSWORD}" \
-      --verbose 2>&1 | tee ansible-execution.log
+      --verbose 2>&1 | tee artifacts/ansible-execution.log
 
     # Capture exit code and stop time
     ANSIBLE_EXIT_CODE=$?
@@ -134,7 +134,7 @@ spec:
     EOF
 
     # Append the full log to the summary
-    cat ansible-execution.log >> artifacts/ansible-deployment-summary.txt
+    cat artifacts/ansible-execution.log >> artifacts/ansible-deployment-summary.txt
 
     # Clean the output log
     sed -i "/the output has been hidden due to the fact that 'no_log: true' was specified for this result/d" artifacts/ansible-deployment-summary.txt
