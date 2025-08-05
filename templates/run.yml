@@ -107,17 +107,17 @@ spec:
     
     # Create deployment summary with basic info
     cat << EOF > deployment-summary.txt
-    Project: ${CI_PROJECT_NAME}
-    Branch: ${CI_COMMIT_REF_NAME}
-    Pipeline: ${CI_PIPELINE_ID}
-    Deployment Status: $([ $ANSIBLE_EXIT_CODE -eq 0 ] && echo "SUCCESS" || echo "FAILED")
-    Exit Code: $ANSIBLE_EXIT_CODE
-    Timestamp: $(date -Iseconds)
-    Inventory: ${ANSIBLE_INVENTORY}
-    Playbook: ${ANSIBLE_PLAYBOOK}
+Project: ${CI_PROJECT_NAME}
+Branch: ${CI_COMMIT_REF_NAME}
+Pipeline: ${CI_PIPELINE_ID}
+Deployment Status: $([ $ANSIBLE_EXIT_CODE -eq 0 ] && echo "SUCCESS" || echo "FAILED")
+Exit Code: $ANSIBLE_EXIT_CODE
+Timestamp: $(date -Iseconds)
+Inventory: ${ANSIBLE_INVENTORY}
+Playbook: ${ANSIBLE_PLAYBOOK}
 
-    Ansible Log:
-    EOF
+Ansible Log:
+EOF
     
     # Append the full log to the summary
     cat ansible-execution.log >> deployment-summary.txt
