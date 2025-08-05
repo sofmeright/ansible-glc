@@ -91,7 +91,7 @@ spec:
     echo "---------------------------------------------------------------------------"
     
     # Create results tracking
-    echo '{"deployment_start": "'$(date -Iseconds)'", "tasks": []}' > ansible-results.json
+    echo "{\"deployment_start\": \"$(date -Iseconds)\", \"tasks\": []}" > ansible-results.json
     
     # Run ansible with verbose output and capture results
     ansible-playbook -i "${ANSIBLE_INVENTORY}" "${ANSIBLE_PLAYBOOK}" \
